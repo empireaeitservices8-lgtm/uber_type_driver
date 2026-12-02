@@ -1,6 +1,6 @@
-import 'package:PROJECT_NAME_PLACEHOLDER/config/app_config.dart';
-import 'package:PROJECT_NAME_PLACEHOLDER/utils/connection_failed_screen.dart';
-import 'package:PROJECT_NAME_PLACEHOLDER/utils/extensions.dart';
+import 'package:uber_type_driver/config/app_config.dart';
+import 'package:uber_type_driver/utils/connection_failed_screen.dart';
+import 'package:uber_type_driver/utils/extensions.dart';
 import 'package:flutter/widgets.dart';
 
 import '/utils/exceptions.dart';

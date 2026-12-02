@@ -1,21 +1,27 @@
-import 'package:PROJECT_NAME_PLACEHOLDER/providers/view_model.dart';
+import 'dart:async';
 
-class SplashViewModel extends ViewModel{
+import 'package:flutter/foundation.dart';
+import 'package:uber_type_driver/providers/view_model.dart';
 
-   bool? _checkBoxVal;
+class SplashViewModel extends ViewModel {
+  Timer? _navigationTimer;
+  bool _hasNavigated = false;
 
-  bool? get checkBoxVal => _checkBoxVal;
-
-  set checkBoxVal(bool? val) {
-    _checkBoxVal = val;
-    notifyListeners();
+  void startSplashSequence({
+    required VoidCallback onComplete,
+    Duration duration = const Duration(milliseconds: 2600),
+  }) {
+    _navigationTimer?.cancel();
+    _navigationTimer = Timer(duration, () {
+      if (_hasNavigated) return;
+      _hasNavigated = true;
+      onComplete();
+    });
   }
-     bool? _checkRadioButtonVal;
 
-  bool? get checkRadioButtonVal => _checkRadioButtonVal;
-
-  set checkRadioButtonVal(bool? val) {
-    _checkRadioButtonVal = val;
-    notifyListeners();
+  @override
+  void dispose() {
+    _navigationTimer?.cancel();
+    super.dispose();
   }
 }

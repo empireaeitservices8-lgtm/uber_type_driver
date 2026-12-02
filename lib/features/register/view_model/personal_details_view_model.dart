@@ -1,0 +1,85 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:uber_type_driver/features/register/view/upload_documents.dart';
+import 'package:uber_type_driver/providers/view_model.dart';
+
+class PersonalDetailsViewModel extends ViewModel {
+  final TextEditingController fullNameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController cityController = TextEditingController();
+  final TextEditingController referralCodeController = TextEditingController();
+
+  final ImagePicker _imagePicker = ImagePicker();
+
+  File? _profileImage;
+  String? _errorMessage;
+
+  File? get profileImage => _profileImage;
+  String? get errorMessage => _errorMessage;
+
+  String get avatarInitial {
+    final trimmed = fullNameController.text.trim();
+    if (trimmed.isEmpty) return 'D';
+    return trimmed[0].toUpperCase();
+  }
+
+  void onFieldChanged(String _) {
+    if (_errorMessage != null) {
+      _errorMessage = null;
+    }
+    notifyListeners();
+  }
+
+  Future<void> pickProfileImage(ImageSource source) async {
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: 80,
+      );
+      if (picked != null) {
+        _profileImage = File(picked.path);
+        notifyListeners();
+      }
+    } catch (_) {
+      // Ignore picker errors on unsupported platforms/emulators without camera.
+    }
+  }
+
+  void onContinue(BuildContext context) {
+    final name = fullNameController.text.trim();
+    final email = emailController.text.trim();
+    final city = cityController.text.trim();
+
+    if (name.isEmpty) {
+      _errorMessage = 'Please enter your full name';
+      notifyListeners();
+      return;
+    }
+    if (email.isEmpty || !email.contains('@')) {
+      _errorMessage = 'Please enter a valid email address';
+      notifyListeners();
+      return;
+    }
+    if (city.isEmpty) {
+      _errorMessage = 'Please enter your city';
+      notifyListeners();
+      return;
+    }
+
+    _errorMessage = null;
+    notifyListeners();
+
+    Navigator.pushNamed(context, UploadDocumentsScreen.routeName);
+  }
+
+  @override
+  void dispose() {
+    fullNameController.dispose();
+    emailController.dispose();
+    cityController.dispose();
+    referralCodeController.dispose();
+    super.dispose();
+  }
+}

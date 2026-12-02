@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:PROJECT_NAME_PLACEHOLDER/utils/enums.dart';
+import 'package:uber_type_driver/utils/enums.dart';
 
 class AppConfig {
-  static const appName = "APP_NAME_PLACEHOLDER";
-  static const bundleId = "BUNDLE_ID_PLACEHOLDER";
-  static const designWidth = WIDTH_PLACEHOLDER;
-  static const designHeight = HEIGHT_PLACEHOLDER;
+  static const appName = "Uber Type Driver";
+  static const bundleId = "com.ubertype.driver";
+  static const designWidth = 393.0;
+  static const designHeight = 852.0;
 
   static final GlobalKey<NavigatorState> navKey = GlobalKey<NavigatorState>();
   GlobalKey bottomNavigationKey = GlobalKey();

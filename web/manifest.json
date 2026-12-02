@@ -1,6 +1,6 @@
 {
-    "name": "APP_NAME_PLACEHOLDER",
-    "short_name": "APP_NAME_PLACEHOLDER",
+    "name": "Uber Type Driver",
+    "short_name": "Uber Type Driver",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

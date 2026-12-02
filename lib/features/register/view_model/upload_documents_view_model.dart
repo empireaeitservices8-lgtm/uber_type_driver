@@ -1,0 +1,180 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:uber_type_driver/features/register/view/vehicle_details.dart';
+import 'package:uber_type_driver/providers/view_model.dart';
+
+class DriverDocumentItem {
+  final String id;
+  final String title;
+  final IconData icon;
+  final bool isUploaded;
+  final String statusText;
+  final String? filePath;
+  final String? fileName;
+  final bool isImage;
+
+  const DriverDocumentItem({
+    required this.id,
+    required this.title,
+    required this.icon,
+    required this.isUploaded,
+    required this.statusText,
+    this.filePath,
+    this.fileName,
+    this.isImage = false,
+  });
+
+  DriverDocumentItem copyWith({
+    bool? isUploaded,
+    String? statusText,
+    String? filePath,
+    String? fileName,
+    bool? isImage,
+  }) {
+    return DriverDocumentItem(
+      id: id,
+      title: title,
+      icon: icon,
+      isUploaded: isUploaded ?? this.isUploaded,
+      statusText: statusText ?? this.statusText,
+      filePath: filePath ?? this.filePath,
+      fileName: fileName ?? this.fileName,
+      isImage: isImage ?? this.isImage,
+    );
+  }
+}
+
+class UploadDocumentsViewModel extends ViewModel {
+  final ImagePicker _imagePicker = ImagePicker();
+
+  final List<DriverDocumentItem> _documents = [
+    const DriverDocumentItem(
+      id: 'driving_licence',
+      title: 'Driving licence',
+      icon: Icons.description_outlined,
+      isUploaded: true,
+      statusText: 'Uploaded · Valid till 2031',
+    ),
+    const DriverDocumentItem(
+      id: 'vehicle_rc',
+      title: 'Vehicle RC',
+      icon: Icons.description_outlined,
+      isUploaded: true,
+      statusText: 'Uploaded · Valid till 2034',
+    ),
+    const DriverDocumentItem(
+      id: 'vehicle_insurance',
+      title: 'Vehicle insurance',
+      icon: Icons.verified_user_outlined,
+      isUploaded: false,
+      statusText: 'Required',
+    ),
+    const DriverDocumentItem(
+      id: 'aadhaar_id',
+      title: 'Aadhaar / ID proof',
+      icon: Icons.person_outline_rounded,
+      isUploaded: false,
+      statusText: 'Required',
+    ),
+    const DriverDocumentItem(
+      id: 'profile_photo',
+      title: 'Profile photo',
+      icon: Icons.camera_alt_outlined,
+      isUploaded: true,
+      statusText: 'Uploaded',
+    ),
+  ];
+
+  String? _errorMessage;
+
+  List<DriverDocumentItem> get documents => List.unmodifiable(_documents);
+  String? get errorMessage => _errorMessage;
+  bool get allUploaded => _documents.every((doc) => doc.isUploaded);
+
+  Future<bool> pickDocumentImage(String id, ImageSource source) async {
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: 85,
+      );
+      if (picked == null) return false;
+
+      _updateDocument(
+        id,
+        filePath: picked.path,
+        fileName: picked.name,
+        isImage: true,
+        statusText: 'Uploaded · Tap to view image',
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> pickDocumentFile(String id) async {
+    try {
+      final result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+      );
+      if (result == null || result.files.isEmpty) return false;
+
+      final file = result.files.first;
+      final path = file.path;
+      if (path == null || !File(path).existsSync()) return false;
+
+      final ext = (file.extension ?? '').toLowerCase();
+      final isImg = ext == 'jpg' || ext == 'jpeg' || ext == 'png';
+
+      _updateDocument(
+        id,
+        filePath: path,
+        fileName: file.name,
+        isImage: isImg,
+        statusText: isImg
+            ? 'Uploaded · Tap to view image'
+            : 'Uploaded · ${file.name}',
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _updateDocument(
+    String id, {
+    required String filePath,
+    required String fileName,
+    required bool isImage,
+    required String statusText,
+  }) {
+    final index = _documents.indexWhere((doc) => doc.id == id);
+    if (index == -1) return;
+
+    _documents[index] = _documents[index].copyWith(
+      isUploaded: true,
+      filePath: filePath,
+      fileName: fileName,
+      isImage: isImage,
+      statusText: statusText,
+    );
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  void onContinue(BuildContext context) {
+    if (!allUploaded) {
+      _errorMessage = 'Please upload all required documents to continue';
+      notifyListeners();
+      return;
+    }
+
+    _errorMessage = null;
+    notifyListeners();
+    Navigator.pushNamed(context, VehicleDetailsScreen.routeName);
+  }
+}
