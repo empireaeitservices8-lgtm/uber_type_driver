@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.ubertype" "\0"
+            VALUE "CompanyName", "com.xlivgo" "\0"
             VALUE "FileDescription", "uber_type_driver" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "uber_type_driver" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2023 com.ubertype. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2023 com.xlivgo. All rights reserved." "\0"
             VALUE "OriginalFilename", "uber_type_driver.exe" "\0"
-            VALUE "ProductName", "uber_type_driver" "\0"
+            VALUE "ProductName", "XLIV GO" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

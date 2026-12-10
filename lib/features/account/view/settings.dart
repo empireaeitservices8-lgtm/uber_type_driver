@@ -229,7 +229,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               onTap: () {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Zipo Driver Terms & Conditions'),
+                                    content: Text('XLIV GO Driver Terms & Conditions'),
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
@@ -280,7 +280,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: Padding(
                           padding: EdgeInsets.only(bottom: 20.h),
                           child: Text(
-                            'Zipo Driver v2.4.0',
+                            'XLIV GO Driver v2.4.0',
                             style: TextStyle(
                               color: ZipoColors.textMuted,
                               fontSize: 12.sp,

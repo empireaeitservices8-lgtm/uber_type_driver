@@ -53,7 +53,7 @@ class SafetyToolkitViewModel extends ViewModel {
   void triggerEmergencySos(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Emergency 112 & Zipo Safety Team alerted with live location'),
+        content: Text('Emergency 112 & XLIV GO Safety Team alerted with live location'),
         behavior: SnackBarBehavior.floating,
       ),
     );

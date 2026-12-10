@@ -138,7 +138,7 @@ class _CollectPaymentScreenState extends State<CollectPaymentScreen> {
                                     ),
                                     SizedBox(height: 12.h),
                                     _FareRow(
-                                      label: 'Zipo commission',
+                                      label: 'XLIV GO commission',
                                       value: vm.commission,
                                     ),
                                     Padding(

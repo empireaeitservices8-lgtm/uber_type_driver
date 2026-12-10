@@ -8,7 +8,7 @@
 PRODUCT_NAME = uber_type_driver
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.ubertype.driver
+PRODUCT_BUNDLE_IDENTIFIER = com.xlivgo.driver
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2023 com.ubertype. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2023 com.xlivgo. All rights reserved.

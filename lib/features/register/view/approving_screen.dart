@@ -114,7 +114,7 @@ class _ApprovingScreenState extends State<ApprovingScreen>
                             ),
                             SizedBox(height: 8.h),
                             Text(
-                              'Welcome to the Zipo driver family',
+                              'Welcome to the XLIV GO driver family',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: ZipoColors.textMuted,

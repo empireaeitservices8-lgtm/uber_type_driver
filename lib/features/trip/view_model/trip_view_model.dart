@@ -28,7 +28,7 @@ class TripViewModel extends ViewModel {
   Timer? _waitTimer;
 
   // Trip data
-  final String vehicleCategory = 'Zipo Comfort';
+  final String vehicleCategory = 'XLIV GO Comfort';
   final String paymentMethod = 'Cash payment';
   final String fare = '₹240';
   final String estimatedEarning = '₹204';

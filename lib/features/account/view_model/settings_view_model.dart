@@ -4,13 +4,13 @@ import 'package:uber_type_driver/providers/view_model.dart';
 
 class SettingsViewModel extends ViewModel {
   static const List<String> languages = ['English', 'Malayalam', 'Hindi', 'Tamil'];
-  static const List<String> navApps = ['Zipo Maps', 'Google Maps', 'Waze'];
+  static const List<String> navApps = ['XLIV GO Maps', 'Google Maps', 'Waze'];
 
   bool _rideRequestSound = true;
   bool _nightMode = false;
   bool _autoNavigation = true;
   String _selectedLanguage = 'English';
-  String _selectedNavApp = 'Zipo Maps';
+  String _selectedNavApp = 'XLIV GO Maps';
 
   bool get rideRequestSound => _rideRequestSound;
   bool get nightMode => _nightMode;

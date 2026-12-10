@@ -62,7 +62,7 @@ class ZipoBrandHeader extends StatelessWidget {
           ),
           alignment: Alignment.center,
           child: Text(
-            'Z',
+            'X',
             style: TextStyle(
               color: Colors.white,
               fontSize: 20.sp * scale,
@@ -73,7 +73,7 @@ class ZipoBrandHeader extends StatelessWidget {
         ),
         SizedBox(width: 10.w * scale),
         Text(
-          'Zipo',
+          'XLIV GO',
           style: TextStyle(
             color: Colors.white,
             fontSize: 22.sp * scale,

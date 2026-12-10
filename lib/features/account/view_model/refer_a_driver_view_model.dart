@@ -26,7 +26,7 @@ class ReferADriverViewModel extends ViewModel {
     await Clipboard.setData(
       ClipboardData(
         text:
-            'Join Zipo Driver using my code $referralCode and earn ₹1,000 after 20 trips!',
+            'Join XLIV GO Driver using my code $referralCode and earn ₹1,000 after 20 trips!',
       ),
     );
     if (!context.mounted) return;

@@ -71,7 +71,7 @@ class HelpCenterViewModel extends ViewModel {
   void onContactSupport(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Starting live chat with Zipo Support...'),
+        content: Text('Starting live chat with XLIV GO Support...'),
         behavior: SnackBarBehavior.floating,
       ),
     );
