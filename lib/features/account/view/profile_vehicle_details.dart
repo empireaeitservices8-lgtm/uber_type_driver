@@ -23,7 +23,7 @@ class _ProfileVehicleDetailsScreenState
   @override
   void initState() {
     super.initState();
-    _viewModel = ProfileVehicleDetailsViewModel();
+    _viewModel = ProfileVehicleDetailsViewModel()..loadVehicleDetails();
   }
 
   @override
@@ -310,6 +310,7 @@ class _ProfileVehicleDetailsScreenState
                         padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
                         child: ZipoPrimaryButton(
                           label: 'Save vehicle details',
+                          isLoading: vm.isSaving,
                           onPressed: () => vm.saveVehicleDetails(context),
                         ),
                       ),

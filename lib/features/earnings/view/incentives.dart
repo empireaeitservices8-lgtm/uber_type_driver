@@ -20,7 +20,7 @@ class _IncentivesScreenState extends State<IncentivesScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = IncentivesViewModel();
+    _viewModel = IncentivesViewModel()..loadIncentives();
   }
 
   @override

@@ -20,7 +20,7 @@ class _BankDetailsScreenState extends State<BankDetailsScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = BankDetailsViewModel();
+    _viewModel = BankDetailsViewModel()..loadBankDetails();
   }
 
   @override
@@ -85,6 +85,13 @@ class _BankDetailsScreenState extends State<BankDetailsScreen> {
                                 label: 'Account holder name',
                                 icon: Icons.person_outline_rounded,
                                 controller: vm.holderNameController,
+                              ),
+                              SizedBox(height: 14.h),
+                              _BankField(
+                                label: 'Bank name',
+                                icon: Icons.account_balance_wallet_outlined,
+                                controller: vm.bankNameController,
+                                textCapitalization: TextCapitalization.words,
                               ),
                               SizedBox(height: 14.h),
                               _BankField(
@@ -181,6 +188,7 @@ class _BankDetailsScreenState extends State<BankDetailsScreen> {
                         padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
                         child: ZipoPrimaryButton(
                           label: 'Save bank details',
+                          isLoading: vm.isSaving,
                           onPressed: () => vm.saveBankDetails(context),
                         ),
                       ),

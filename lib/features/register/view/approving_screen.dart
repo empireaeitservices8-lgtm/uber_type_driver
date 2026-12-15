@@ -202,8 +202,8 @@ class _ApprovingScreenState extends State<ApprovingScreen>
                       ),
                       const Spacer(flex: 2),
                       ZipoPrimaryButton(
-                        label: 'Go to dashboard',
-                        onPressed: () => vm.onGoToDashboard(context),
+                        label: 'Go to login',
+                        onPressed: () => vm.onGoToLogin(context),
                       ),
                       SizedBox(height: 28.h),
                     ],

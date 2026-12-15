@@ -20,7 +20,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = SettingsViewModel();
+    _viewModel = SettingsViewModel()..loadSettings();
   }
 
   @override

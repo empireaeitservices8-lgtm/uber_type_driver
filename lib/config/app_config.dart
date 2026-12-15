@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:uber_type_driver/utils/enums.dart';
 
 class AppConfig {
-  static const appName = "XLIV GO";
+  static const appName = "XLIV GO driver";
   static const bundleId = "com.xlivgo.driver";
   static const designWidth = 393.0;
   static const designHeight = 852.0;

@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:adaptive_theme/adaptive_theme.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:uber_type_driver/config/app_config.dart';
+import 'package:uber_type_driver/helpers/fcm_helper.dart';
 import 'package:uber_type_driver/l10n/app_localizations.dart';
 
 import 'package:uber_type_driver/utils/extensions.dart';
@@ -19,8 +23,12 @@ import 'utils/localization.dart';
 import 'utils/routes.dart';
 import 'utils/themes.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await FcmHelper.ensureFirebaseInitialized();
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   runApp(const MyApp());
+  unawaited(FcmHelper.init());
 }
 
 class MyApp extends StatelessWidget {

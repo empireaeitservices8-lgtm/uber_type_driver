@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:uber_type_driver/features/register/view/register_bank_details.dart';
 import 'package:uber_type_driver/providers/view_model.dart';
+import 'package:uber_type_driver/features/register/repo/vehicle_details_repo.dart';
+import 'package:uber_type_driver/services/web_api_services.dart';
 
 enum VehicleTypeOption {
   car('Car', Icons.directions_car_outlined),
@@ -15,6 +17,8 @@ enum VehicleTypeOption {
 
 class VehicleDetailsViewModel extends ViewModel {
   static const List<String> seatOptions = ['4', '6', '7+'];
+
+  final VehicleDetailsRepo _repo = VehicleDetailsRepo();
 
   final TextEditingController makeModelController = TextEditingController();
   final TextEditingController yearController = TextEditingController();
@@ -51,22 +55,29 @@ class VehicleDetailsViewModel extends ViewModel {
   }
 
   Future<void> onSubmitForReview(BuildContext context) async {
-    if (makeModelController.text.trim().isEmpty) {
+    if (_isSubmitting) return;
+    final model = makeModelController.text.trim();
+    final yearText = yearController.text.trim();
+    final color = colourController.text.trim();
+    final plate = numberPlateController.text.trim();
+    final parsedYear = int.tryParse(yearText);
+
+    if (model.isEmpty) {
       _errorMessage = 'Please enter your vehicle make and model';
       notifyListeners();
       return;
     }
-    if (yearController.text.trim().length < 4) {
+    if (yearText.length < 4 || parsedYear == null) {
       _errorMessage = 'Please enter a valid 4-digit model year';
       notifyListeners();
       return;
     }
-    if (colourController.text.trim().isEmpty) {
+    if (color.isEmpty) {
       _errorMessage = 'Please enter your vehicle colour';
       notifyListeners();
       return;
     }
-    if (numberPlateController.text.trim().isEmpty) {
+    if (plate.isEmpty) {
       _errorMessage = 'Please enter your number plate';
       notifyListeners();
       return;
@@ -76,13 +87,26 @@ class VehicleDetailsViewModel extends ViewModel {
     _isSubmitting = true;
     notifyListeners();
 
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    try {
+      await _repo.saveVehicleDetails(
+        vehicleType: _selectedVehicleType.name,
+        vehicleModel: model,
+        vehicleYear: parsedYear,
+        vehicleColor: color,
+        plateNumber: plate,
+        seats: _selectedSeats,
+      );
 
-    _isSubmitting = false;
-    notifyListeners();
+      _isSubmitting = false;
+      notifyListeners();
 
-    if (!context.mounted) return;
-    Navigator.pushNamed(context, RegisterBankDetailsScreen.routeName);
+      if (!context.mounted) return;
+      Navigator.pushNamed(context, RegisterBankDetailsScreen.routeName);
+    } catch (e) {
+      _isSubmitting = false;
+      _errorMessage = WebAPIService.extractErrorMessage(e);
+      notifyListeners();
+    }
   }
 
   @override

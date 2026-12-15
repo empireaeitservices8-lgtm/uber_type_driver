@@ -23,7 +23,7 @@ class _UploadDocumentsScreenState extends State<UploadDocumentsScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = UploadDocumentsViewModel();
+    _viewModel = UploadDocumentsViewModel()..loadDocuments();
   }
 
   @override

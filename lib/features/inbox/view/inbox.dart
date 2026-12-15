@@ -20,7 +20,7 @@ class _InboxScreenState extends State<InboxScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = InboxViewModel();
+    _viewModel = InboxViewModel()..loadInbox();
   }
 
   @override
@@ -66,97 +66,112 @@ class _InboxScreenState extends State<InboxScreen> {
                       ),
                       SizedBox(height: 12.h),
                       Expanded(
-                        child: ListView.separated(
-                          padding: EdgeInsets.only(bottom: 24.h),
-                          itemCount: vm.messages.length,
-                          separatorBuilder: (_, __) => SizedBox(height: 12.h),
-                          itemBuilder: (context, index) {
-                            final item = vm.messages[index];
-                            return Material(
-                              color: ZipoColors.surfaceLight,
-                              borderRadius: BorderRadius.circular(18.r),
-                              child: InkWell(
-                                onTap: () => vm.markAsRead(item.id),
-                                borderRadius: BorderRadius.circular(18.r),
-                                child: Padding(
-                                  padding: EdgeInsets.all(14.w),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        width: 44.w,
-                                        height: 44.w,
-                                        decoration: BoxDecoration(
-                                          color: item.iconBgColor,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: Icon(
-                                          item.icon,
-                                          color: item.iconColor,
-                                          size: 20.sp,
-                                        ),
-                                      ),
-                                      SizedBox(width: 12.w),
-                                      Expanded(
-                                        child: Column(
+                        child: vm.messages.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'No notifications yet',
+                                  style: TextStyle(
+                                    color: ZipoColors.textMuted,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              )
+                            : ListView.separated(
+                                padding: EdgeInsets.only(bottom: 24.h),
+                                itemCount: vm.messages.length,
+                                separatorBuilder: (_, __) =>
+                                    SizedBox(height: 12.h),
+                                itemBuilder: (context, index) {
+                                  final item = vm.messages[index];
+                                  return Material(
+                                    color: ZipoColors.surfaceLight,
+                                    borderRadius: BorderRadius.circular(18.r),
+                                    child: InkWell(
+                                      onTap: () => vm.markAsRead(item.id),
+                                      borderRadius: BorderRadius.circular(18.r),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(14.w),
+                                        child: Row(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Text(
-                                                    item.title,
-                                                    style: TextStyle(
-                                                      color:
-                                                          ZipoColors.textDark,
-                                                      fontSize: 14.5.sp,
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                    ),
-                                                  ),
-                                                ),
-                                                if (item.isUnread)
-                                                  Container(
-                                                    width: 8.w,
-                                                    height: 8.w,
-                                                    decoration:
-                                                        const BoxDecoration(
-                                                      color: ZipoColors
-                                                          .primaryPurple,
-                                                      shape: BoxShape.circle,
-                                                    ),
-                                                  ),
-                                              ],
-                                            ),
-                                            SizedBox(height: 3.h),
-                                            Text(
-                                              item.body,
-                                              style: TextStyle(
-                                                color: ZipoColors.textLabel,
-                                                fontSize: 12.5.sp,
+                                            Container(
+                                              width: 44.w,
+                                              height: 44.w,
+                                              decoration: BoxDecoration(
+                                                color: item.iconBgColor,
+                                                shape: BoxShape.circle,
+                                              ),
+                                              alignment: Alignment.center,
+                                              child: Icon(
+                                                item.icon,
+                                                color: item.iconColor,
+                                                size: 20.sp,
                                               ),
                                             ),
-                                            SizedBox(height: 4.h),
-                                            Text(
-                                              item.time,
-                                              style: TextStyle(
-                                                color: ZipoColors.textMuted,
-                                                fontSize: 11.5.sp,
+                                            SizedBox(width: 12.w),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text(
+                                                          item.title,
+                                                          style: TextStyle(
+                                                            color: ZipoColors
+                                                                .textDark,
+                                                            fontSize: 14.5.sp,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      if (item.isUnread)
+                                                        Container(
+                                                          width: 8.w,
+                                                          height: 8.w,
+                                                          decoration:
+                                                              const BoxDecoration(
+                                                            color: ZipoColors
+                                                                .primaryPurple,
+                                                            shape:
+                                                                BoxShape.circle,
+                                                          ),
+                                                        ),
+                                                    ],
+                                                  ),
+                                                  SizedBox(height: 3.h),
+                                                  Text(
+                                                    item.body,
+                                                    style: TextStyle(
+                                                      color:
+                                                          ZipoColors.textLabel,
+                                                      fontSize: 12.5.sp,
+                                                    ),
+                                                  ),
+                                                  SizedBox(height: 4.h),
+                                                  Text(
+                                                    item.time,
+                                                    style: TextStyle(
+                                                      color:
+                                                          ZipoColors.textMuted,
+                                                      fontSize: 11.5.sp,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                ),
+                                    ),
+                                  );
+                                },
                               ),
-                            );
-                          },
-                        ),
                       ),
                     ],
                   ),

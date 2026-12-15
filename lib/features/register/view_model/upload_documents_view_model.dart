@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uber_type_driver/features/register/view/vehicle_details.dart';
 import 'package:uber_type_driver/providers/view_model.dart';
+import 'package:uber_type_driver/features/register/repo/upload_documents_repo.dart';
+import 'package:uber_type_driver/services/web_api_services.dart';
 
 class DriverDocumentItem {
   final String id;
@@ -48,6 +50,7 @@ class DriverDocumentItem {
 }
 
 class UploadDocumentsViewModel extends ViewModel {
+  final UploadDocumentsRepo _repo = UploadDocumentsRepo();
   final ImagePicker _imagePicker = ImagePicker();
 
   final List<DriverDocumentItem> _documents = [
@@ -55,15 +58,15 @@ class UploadDocumentsViewModel extends ViewModel {
       id: 'driving_licence',
       title: 'Driving licence',
       icon: Icons.description_outlined,
-      isUploaded: true,
-      statusText: 'Uploaded · Valid till 2031',
+      isUploaded: false,
+      statusText: 'Required',
     ),
     const DriverDocumentItem(
       id: 'vehicle_rc',
       title: 'Vehicle RC',
       icon: Icons.description_outlined,
-      isUploaded: true,
-      statusText: 'Uploaded · Valid till 2034',
+      isUploaded: false,
+      statusText: 'Required',
     ),
     const DriverDocumentItem(
       id: 'vehicle_insurance',
@@ -83,16 +86,81 @@ class UploadDocumentsViewModel extends ViewModel {
       id: 'profile_photo',
       title: 'Profile photo',
       icon: Icons.camera_alt_outlined,
-      isUploaded: true,
-      statusText: 'Uploaded',
+      isUploaded: false,
+      statusText: 'Required',
     ),
   ];
 
   String? _errorMessage;
+  bool _isUploading = false;
 
   List<DriverDocumentItem> get documents => List.unmodifiable(_documents);
   String? get errorMessage => _errorMessage;
+  bool get isUploading => _isUploading;
   bool get allUploaded => _documents.every((doc) => doc.isUploaded);
+
+  Future<void> loadDocuments() async {
+    try {
+      final remoteDocs = await _repo.getDocuments();
+      for (final item in remoteDocs) {
+        final docType = item['doc_type']?.toString();
+        if (docType == null) continue;
+        final index = _documents.indexWhere((d) => d.id == docType);
+        if (index == -1) continue;
+
+        final status = (item['status'] ?? '').toString().trim().toLowerCase();
+        final validTill = (item['valid_till'] ?? '').toString().trim();
+        final fileUrl = (item['document_file'] ??
+                item['file'] ??
+                item['file_url'] ??
+                item['document_url'] ??
+                item['image'] ??
+                '')
+            .toString()
+            .trim();
+        final hasDocumentFileKey = item.containsKey('document_file');
+
+        final bool uploaded;
+        if (hasDocumentFileKey && fileUrl.isEmpty) {
+          uploaded = false;
+        } else if (item['is_uploaded'] is bool) {
+          uploaded = item['is_uploaded'] as bool;
+        } else if (status == 'required' ||
+            status == 'not_uploaded' ||
+            status == 'missing' ||
+            status == 'none' ||
+            status == 'unsubmitted') {
+          uploaded = false;
+        } else if (status == 'uploaded' ||
+            status == 'verified' ||
+            status == 'approved' ||
+            status == 'valid' ||
+            status == 'under_review' ||
+            status == 'submitted') {
+          uploaded = true;
+        } else {
+          uploaded = fileUrl.isNotEmpty || validTill.isNotEmpty;
+        }
+
+        if (uploaded) {
+          _documents[index] = _documents[index].copyWith(
+            isUploaded: true,
+            statusText: validTill.isNotEmpty
+                ? 'Uploaded · Valid till $validTill'
+                : 'Uploaded',
+          );
+        } else {
+          _documents[index] = _documents[index].copyWith(
+            isUploaded: false,
+            statusText: 'Required',
+          );
+        }
+      }
+      notifyListeners();
+    } catch (_) {
+      // Keep default 'Required' state if driver has no uploaded documents yet.
+    }
+  }
 
   Future<bool> pickDocumentImage(String id, ImageSource source) async {
     try {
@@ -102,14 +170,13 @@ class UploadDocumentsViewModel extends ViewModel {
       );
       if (picked == null) return false;
 
-      _updateDocument(
+      return await _submitDocumentToApi(
         id,
         filePath: picked.path,
         fileName: picked.name,
         isImage: true,
         statusText: 'Uploaded · Tap to view image',
       );
-      return true;
     } catch (_) {
       return false;
     }
@@ -130,7 +197,7 @@ class UploadDocumentsViewModel extends ViewModel {
       final ext = (file.extension ?? '').toLowerCase();
       final isImg = ext == 'jpg' || ext == 'jpeg' || ext == 'png';
 
-      _updateDocument(
+      return await _submitDocumentToApi(
         id,
         filePath: path,
         fileName: file.name,
@@ -139,8 +206,45 @@ class UploadDocumentsViewModel extends ViewModel {
             ? 'Uploaded · Tap to view image'
             : 'Uploaded · ${file.name}',
       );
-      return true;
     } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _submitDocumentToApi(
+    String id, {
+    required String filePath,
+    required String fileName,
+    required bool isImage,
+    required String statusText,
+  }) async {
+    _isUploading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final defaultValidTill =
+          '${DateTime.now().year + 5}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')}';
+      await _repo.uploadDocument(
+        docType: id,
+        validTill: defaultValidTill,
+        filePath: filePath,
+        fileName: fileName,
+      );
+      _updateDocument(
+        id,
+        filePath: filePath,
+        fileName: fileName,
+        isImage: isImage,
+        statusText: statusText,
+      );
+      _isUploading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _isUploading = false;
+      _errorMessage = WebAPIService.extractErrorMessage(e);
+      notifyListeners();
       return false;
     }
   }
@@ -163,7 +267,6 @@ class UploadDocumentsViewModel extends ViewModel {
       statusText: statusText,
     );
     _errorMessage = null;
-    notifyListeners();
   }
 
   void onContinue(BuildContext context) {

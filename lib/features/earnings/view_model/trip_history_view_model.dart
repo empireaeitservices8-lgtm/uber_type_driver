@@ -19,43 +19,7 @@ class TripHistoryItem {
 }
 
 class TripHistoryViewModel extends ViewModel {
-  static const List<TripHistoryItem> _allTrips = [
-    TripHistoryItem(
-      route: 'Central Mall → Tech Park',
-      meta: '30 Nov · 8:58 AM · 5.8 km',
-      paymentMethod: 'Cash',
-      amount: '₹204',
-      isCompleted: true,
-    ),
-    TripHistoryItem(
-      route: 'City Hospital → Railway Stn',
-      meta: '30 Nov · 7:40 AM · 3.1 km',
-      paymentMethod: 'UPI',
-      amount: '₹96',
-      isCompleted: true,
-    ),
-    TripHistoryItem(
-      route: 'Beach Road → Airport',
-      meta: '29 Nov · 9:15 PM · 18 km',
-      paymentMethod: 'Cash',
-      amount: '₹512',
-      isCompleted: true,
-    ),
-    TripHistoryItem(
-      route: 'Palm Street → City Mall',
-      meta: '29 Nov · 6:02 PM · 4.2 km',
-      paymentMethod: 'UPI',
-      amount: '₹0',
-      isCompleted: false,
-    ),
-    TripHistoryItem(
-      route: 'Lake Road → Tech Park',
-      meta: '29 Nov · 5:10 PM · 7.6 km',
-      paymentMethod: 'Cash',
-      amount: '₹248',
-      isCompleted: true,
-    ),
-  ];
+  final List<TripHistoryItem> _allTrips = [];
 
   TripHistoryFilter _filter = TripHistoryFilter.all;
 
@@ -64,7 +28,7 @@ class TripHistoryViewModel extends ViewModel {
   List<TripHistoryItem> get filteredTrips {
     switch (_filter) {
       case TripHistoryFilter.all:
-        return _allTrips;
+        return List.unmodifiable(_allTrips);
       case TripHistoryFilter.completed:
         return _allTrips.where((t) => t.isCompleted).toList();
       case TripHistoryFilter.cancelled:

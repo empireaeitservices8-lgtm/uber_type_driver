@@ -20,7 +20,7 @@ class _SafetyToolkitScreenState extends State<SafetyToolkitScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = SafetyToolkitViewModel();
+    _viewModel = SafetyToolkitViewModel()..loadTrustedContacts();
   }
 
   @override

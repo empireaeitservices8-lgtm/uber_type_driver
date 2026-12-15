@@ -21,6 +21,12 @@ class _CancelTripScreenState extends State<CancelTripScreen> {
   void initState() {
     super.initState();
     _viewModel = CancelTripViewModel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is Map && args['rideId'] != null) {
+        _viewModel.init(rideId: int.tryParse(args['rideId'].toString()));
+      }
+    });
   }
 
   @override

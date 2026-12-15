@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:uber_type_driver/features/trip/view/trip_sheets.dart';
 import 'package:uber_type_driver/features/trip/view_model/trip_view_model.dart';
+import 'package:uber_type_driver/helpers/fcm_helper.dart';
 import 'package:uber_type_driver/widgets/zipo_brand_widgets.dart';
 
 /// Single trip map screen that swaps only its top banner, route overlay, and bottom sheet
@@ -26,6 +27,7 @@ class _TripScreenState extends State<TripScreen>
   @override
   void initState() {
     super.initState();
+    FcmHelper.isTripScreenOpen = true;
     _viewModel = TripViewModel();
     _pulseController = AnimationController(
       vsync: this,
@@ -36,6 +38,10 @@ class _TripScreenState extends State<TripScreen>
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is Map) {
+        _viewModel.initFromRideData(Map<String, dynamic>.from(args));
+      }
       _viewModel.startRequestCountdown(
         onExpired: () {
           if (mounted) Navigator.of(context).pop();
@@ -46,6 +52,7 @@ class _TripScreenState extends State<TripScreen>
 
   @override
   void dispose() {
+    FcmHelper.isTripScreenOpen = false;
     _pulseController.dispose();
     _viewModel.dispose();
     super.dispose();
@@ -288,10 +295,16 @@ class _TopStageBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (vm.stage) {
       case TripStage.rideRequest:
+        final pillParts = [
+          if (vm.vehicleCategory.trim().isNotEmpty) vm.vehicleCategory.trim(),
+          if (vm.paymentMethod.trim().isNotEmpty) vm.paymentMethod.trim(),
+        ];
+        final pillLabel =
+            pillParts.isEmpty ? 'New Ride Request' : pillParts.join(' · ');
         return _DarkPillContainer(
           child: Center(
             child: Text(
-              '${vm.vehicleCategory} · ${vm.paymentMethod}',
+              pillLabel,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 13.5.sp,

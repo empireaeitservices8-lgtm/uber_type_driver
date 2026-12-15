@@ -20,7 +20,7 @@ class _ReferADriverScreenState extends State<ReferADriverScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = ReferADriverViewModel();
+    _viewModel = ReferADriverViewModel()..loadReferral();
   }
 
   @override

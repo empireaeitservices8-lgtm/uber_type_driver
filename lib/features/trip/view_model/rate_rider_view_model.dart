@@ -11,12 +11,12 @@ class RateRiderViewModel extends ViewModel {
     'Good chat',
   ];
 
-  final String riderFirstName = 'Alex';
-  final String riderInitial = 'A';
+  String riderFirstName = 'Rider';
+  String riderInitial = 'R';
   final TextEditingController commentController = TextEditingController();
 
   int _rating = 5;
-  final Set<String> _selectedTags = {'Polite'};
+  final Set<String> _selectedTags = {};
 
   int get rating => _rating;
   Set<String> get selectedTags => Set.unmodifiable(_selectedTags);
@@ -43,11 +43,19 @@ class RateRiderViewModel extends ViewModel {
         behavior: SnackBarBehavior.floating,
       ),
     );
-    Navigator.pushNamed(context, DashboardScreen.routeName);
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      DashboardScreen.routeName,
+      (route) => false,
+    );
   }
 
   void onSkip(BuildContext context) {
-    Navigator.pushNamed(context, DashboardScreen.routeName);
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      DashboardScreen.routeName,
+      (route) => false,
+    );
   }
 
   @override

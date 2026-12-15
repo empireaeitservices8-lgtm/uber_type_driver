@@ -23,6 +23,18 @@ class _ChatWithRiderScreenState extends State<ChatWithRiderScreen> {
     super.initState();
     _viewModel = ChatWithRiderViewModel();
     _scrollController = ScrollController();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is Map) {
+        _viewModel.init(
+          rideId: args['rideId'] != null
+              ? int.tryParse(args['rideId'].toString())
+              : null,
+          riderName: args['riderName']?.toString(),
+          pickupLabel: args['pickupLabel']?.toString(),
+        );
+      }
+    });
   }
 
   @override

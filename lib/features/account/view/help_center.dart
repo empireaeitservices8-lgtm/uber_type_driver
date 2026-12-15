@@ -20,13 +20,189 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = HelpCenterViewModel();
+    _viewModel = HelpCenterViewModel()..loadHelpTopics();
   }
 
   @override
   void dispose() {
     _viewModel.dispose();
     super.dispose();
+  }
+
+  void _openSupportChatSheet() {
+    _viewModel.loadChatHistory();
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: ZipoColors.surfaceLight,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
+      ),
+      builder: (sheetContext) {
+        return ChangeNotifierProvider.value(
+          value: _viewModel,
+          child: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(sheetContext).viewInsets.bottom,
+            ),
+            child: SizedBox(
+              height: 480.h,
+              child: Consumer<HelpCenterViewModel>(
+                builder: (context, vm, _) {
+                  return Column(
+                    children: [
+                      SizedBox(height: 12.h),
+                      Container(
+                        width: 40.w,
+                        height: 4.h,
+                        decoration: BoxDecoration(
+                          color: ZipoColors.borderLight,
+                          borderRadius: BorderRadius.circular(4.r),
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20.w,
+                          vertical: 14.h,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'XLIV GO Support Chat',
+                              style: TextStyle(
+                                color: ZipoColors.textDark,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () => Navigator.of(sheetContext).pop(),
+                              icon: const Icon(Icons.close_rounded),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Divider(height: 1, color: ZipoColors.borderLight),
+                      Expanded(
+                        child: vm.isLoadingChat
+                            ? const Center(child: CircularProgressIndicator())
+                            : vm.messages.isEmpty
+                                ? Center(
+                                    child: Text(
+                                      vm.chatError ??
+                                          'Start a conversation with XLIV GO Support',
+                                      style: TextStyle(
+                                        color: ZipoColors.textMuted,
+                                        fontSize: 13.5.sp,
+                                      ),
+                                    ),
+                                  )
+                                : ListView.builder(
+                                    padding: EdgeInsets.all(16.w),
+                                    itemCount: vm.messages.length,
+                                    itemBuilder: (context, index) {
+                                      final msg = vm.messages[index];
+                                      return Align(
+                                        alignment: msg.isDriver
+                                            ? Alignment.centerRight
+                                            : Alignment.centerLeft,
+                                        child: Container(
+                                          margin: EdgeInsets.only(bottom: 10.h),
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 14.w,
+                                            vertical: 10.h,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: msg.isDriver
+                                                ? ZipoColors.primaryPurple
+                                                : ZipoColors.surfaceCard,
+                                            borderRadius:
+                                                BorderRadius.circular(14.r),
+                                          ),
+                                          child: Text(
+                                            msg.message,
+                                            style: TextStyle(
+                                              color: msg.isDriver
+                                                  ? Colors.white
+                                                  : ZipoColors.textDark,
+                                              fontSize: 13.5.sp,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                      ),
+                      if (vm.chatError != null && vm.messages.isNotEmpty)
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.w,
+                            vertical: 4.h,
+                          ),
+                          child: Text(
+                            vm.chatError!,
+                            style: TextStyle(
+                              color: ZipoColors.errorRed,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                        ),
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: vm.messageController,
+                                decoration: InputDecoration(
+                                  hintText: 'Type your message...',
+                                  filled: true,
+                                  fillColor: ZipoColors.surfaceCard,
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 14.w,
+                                    vertical: 12.h,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(24.r),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                ),
+                                onSubmitted: (_) => vm.sendMessage(),
+                              ),
+                            ),
+                            SizedBox(width: 8.w),
+                            IconButton(
+                              onPressed: vm.isSendingMessage
+                                  ? null
+                                  : vm.sendMessage,
+                              style: IconButton.styleFrom(
+                                backgroundColor: ZipoColors.primaryPurple,
+                                foregroundColor: Colors.white,
+                              ),
+                              icon: vm.isSendingMessage
+                                  ? SizedBox(
+                                      width: 18.w,
+                                      height: 18.w,
+                                      child: const CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Icon(Icons.send_rounded),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -122,7 +298,13 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                 return Column(
                                   children: [
                                     InkWell(
-                                      onTap: () => vm.onTopicTap(context, topic),
+                                      onTap: () {
+                                        if (topic.opensSafetyToolkit) {
+                                          vm.onTopicTap(context, topic);
+                                        } else {
+                                          _openSupportChatSheet();
+                                        }
+                                      },
                                       borderRadius: BorderRadius.circular(14.r),
                                       child: Padding(
                                         padding:
@@ -176,9 +358,9 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                               }),
                               SizedBox(height: 20.h),
 
-                              // Last trip issue banner
+                              // Support chat banner
                               InkWell(
-                                onTap: () => vm.onContactSupport(context),
+                                onTap: _openSupportChatSheet,
                                 borderRadius: BorderRadius.circular(16.r),
                                 child: Container(
                                   width: double.infinity,
@@ -201,7 +383,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              'Issue with your last trip?',
+                                              'Need help with a trip?',
                                               style: TextStyle(
                                                 color: ZipoColors.textDark,
                                                 fontSize: 14.sp,
@@ -210,7 +392,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                             ),
                                             SizedBox(height: 2.h),
                                             Text(
-                                              'Central Mall to Tech Park · ₹204',
+                                              'Chat with XLIV GO Support',
                                               style: TextStyle(
                                                 color: ZipoColors.textLabel,
                                                 fontSize: 12.sp,
@@ -239,7 +421,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                           width: double.infinity,
                           height: 54.h,
                           child: ElevatedButton.icon(
-                            onPressed: () => vm.onContactSupport(context),
+                            onPressed: _openSupportChatSheet,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: ZipoColors.primaryPurple,
                               foregroundColor: Colors.white,

@@ -4,8 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uber_type_driver/features/register/view/upload_documents.dart';
 import 'package:uber_type_driver/providers/view_model.dart';
+import 'package:uber_type_driver/features/register/repo/personal_details_repo.dart';
+import 'package:uber_type_driver/helpers/fcm_helper.dart';
+import 'package:uber_type_driver/services/web_api_services.dart';
 
 class PersonalDetailsViewModel extends ViewModel {
+  final PersonalDetailsRepo _repo = PersonalDetailsRepo();
   final TextEditingController fullNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController cityController = TextEditingController();
@@ -15,9 +19,11 @@ class PersonalDetailsViewModel extends ViewModel {
 
   File? _profileImage;
   String? _errorMessage;
+  bool _isSubmitting = false;
 
   File? get profileImage => _profileImage;
   String? get errorMessage => _errorMessage;
+  bool get isSubmitting => _isSubmitting;
 
   String get avatarInitial {
     final trimmed = fullNameController.text.trim();
@@ -47,7 +53,8 @@ class PersonalDetailsViewModel extends ViewModel {
     }
   }
 
-  void onContinue(BuildContext context) {
+  Future<void> onContinue(BuildContext context) async {
+    if (_isSubmitting) return;
     final name = fullNameController.text.trim();
     final email = emailController.text.trim();
     final city = cityController.text.trim();
@@ -69,9 +76,28 @@ class PersonalDetailsViewModel extends ViewModel {
     }
 
     _errorMessage = null;
+    _isSubmitting = true;
     notifyListeners();
 
-    Navigator.pushNamed(context, UploadDocumentsScreen.routeName);
+    try {
+      final fcmToken = await FcmHelper.getFcmToken();
+      await _repo.completePersonalProfile(
+        fullName: name,
+        email: email,
+        city: city,
+        referralCodeUsed: referralCodeController.text.trim(),
+        fcmToken: fcmToken,
+      );
+      _isSubmitting = false;
+      notifyListeners();
+
+      if (!context.mounted) return;
+      Navigator.pushNamed(context, UploadDocumentsScreen.routeName);
+    } catch (e) {
+      _isSubmitting = false;
+      _errorMessage = WebAPIService.extractErrorMessage(e);
+      notifyListeners();
+    }
   }
 
   @override

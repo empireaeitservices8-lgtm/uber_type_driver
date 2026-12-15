@@ -32,7 +32,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
-    _viewModel = HomeViewModel();
+    _viewModel = HomeViewModel()..loadHome();
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1600),
@@ -214,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 child: child,
                               ),
                             ),
-                            child: vm.isOnline
+                            child: vm.isOnline && vm.demandAlert.isNotEmpty
                                 ? Padding(
                                     key: const ValueKey('demand-banner'),
                                     padding: EdgeInsets.only(top: 14.h),
@@ -335,27 +335,6 @@ class _HomeScreenState extends State<HomeScreen>
                                         ),
                                       ),
                                     ),
-                                    if (vm.isOnline &&
-                                        vm.dummyRideSecondsLeft > 0)
-                                      Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 10.w,
-                                          vertical: 5.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: ZipoColors.focusedOtpFill,
-                                          borderRadius:
-                                              BorderRadius.circular(20.r),
-                                        ),
-                                        child: Text(
-                                          'Ride in ${vm.dummyRideSecondsLeft}s',
-                                          style: TextStyle(
-                                            color: ZipoColors.primaryPurple,
-                                            fontSize: 12.sp,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
                                   ],
                                 ),
                                 SizedBox(height: 5.h),

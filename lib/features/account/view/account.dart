@@ -22,7 +22,7 @@ class _AccountScreenState extends State<AccountScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = AccountViewModel();
+    _viewModel = AccountViewModel()..loadProfile();
   }
 
   @override

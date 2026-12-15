@@ -1,6 +1,6 @@
 {
-    "name": "XLIV GO",
-    "short_name": "XLIV GO",
+    "name": "XLIV GO driver",
+    "short_name": "XLIV GO driver",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

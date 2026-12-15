@@ -68,7 +68,7 @@ class _RegisterBankDetailsScreenState extends State<RegisterBankDetailsScreen> {
                               SizedBox(height: 18.h),
                               _RegisterBankField(
                                 label: 'Account holder name',
-                                hint: 'Daniel Kurian',
+                                hint: 'Enter account holder name',
                                 icon: Icons.person_outline_rounded,
                                 controller: vm.holderNameController,
                                 textCapitalization: TextCapitalization.words,
@@ -76,8 +76,17 @@ class _RegisterBankDetailsScreenState extends State<RegisterBankDetailsScreen> {
                               ),
                               SizedBox(height: 14.h),
                               _RegisterBankField(
+                                label: 'Bank name',
+                                hint: 'Enter bank name',
+                                icon: Icons.account_balance_wallet_outlined,
+                                controller: vm.bankNameController,
+                                textCapitalization: TextCapitalization.words,
+                                onChanged: vm.onFieldChanged,
+                              ),
+                              SizedBox(height: 14.h),
+                              _RegisterBankField(
                                 label: 'Account number',
-                                hint: '1234 5678 6721',
+                                hint: 'Enter account number',
                                 icon: Icons.account_balance_outlined,
                                 controller: vm.accountNumberController,
                                 keyboardType: TextInputType.number,

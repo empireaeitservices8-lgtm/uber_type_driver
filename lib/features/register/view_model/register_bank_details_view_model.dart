@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:uber_type_driver/features/register/view/approving_screen.dart';
 import 'package:uber_type_driver/providers/view_model.dart';
+import 'package:uber_type_driver/features/register/repo/register_bank_details_repo.dart';
+import 'package:uber_type_driver/services/web_api_services.dart';
 
 class RegisterBankDetailsViewModel extends ViewModel {
+  final RegisterBankDetailsRepo _repo = RegisterBankDetailsRepo();
+
   final TextEditingController holderNameController = TextEditingController();
+  final TextEditingController bankNameController = TextEditingController();
   final TextEditingController accountNumberController = TextEditingController();
   final TextEditingController ifscController = TextEditingController();
   final TextEditingController upiController = TextEditingController();
@@ -30,17 +35,30 @@ class RegisterBankDetailsViewModel extends ViewModel {
   }
 
   Future<void> onSubmitForReview(BuildContext context) async {
-    if (holderNameController.text.trim().isEmpty) {
+    if (_isSubmitting) return;
+    final holderName = holderNameController.text.trim();
+    final bankName = bankNameController.text.trim();
+    final accountNumber =
+        accountNumberController.text.replaceAll(RegExp(r'\s+'), '');
+    final ifsc = ifscController.text.trim().toUpperCase();
+    final upi = upiController.text.trim();
+
+    if (holderName.isEmpty) {
       _errorMessage = 'Please enter the account holder name';
       notifyListeners();
       return;
     }
-    if (accountNumberController.text.trim().length < 6) {
+    if (bankName.isEmpty) {
+      _errorMessage = 'Please enter the bank name';
+      notifyListeners();
+      return;
+    }
+    if (accountNumber.length < 6) {
       _errorMessage = 'Please enter a valid bank account number';
       notifyListeners();
       return;
     }
-    if (ifscController.text.trim().length < 6) {
+    if (ifsc.length < 6) {
       _errorMessage = 'Please enter a valid IFSC code';
       notifyListeners();
       return;
@@ -50,18 +68,32 @@ class RegisterBankDetailsViewModel extends ViewModel {
     _isSubmitting = true;
     notifyListeners();
 
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    try {
+      await _repo.saveBankAccount(
+        accountHolderName: holderName,
+        bankName: bankName,
+        accountNumber: accountNumber,
+        ifscCode: ifsc,
+        upiId: upi,
+        isPrimary: _isPrimaryAccount,
+      );
 
-    _isSubmitting = false;
-    notifyListeners();
+      _isSubmitting = false;
+      notifyListeners();
 
-    if (!context.mounted) return;
-    Navigator.pushNamed(context, ApprovingScreen.routeName);
+      if (!context.mounted) return;
+      Navigator.pushNamed(context, ApprovingScreen.routeName);
+    } catch (e) {
+      _isSubmitting = false;
+      _errorMessage = WebAPIService.extractErrorMessage(e);
+      notifyListeners();
+    }
   }
 
   @override
   void dispose() {
     holderNameController.dispose();
+    bankNameController.dispose();
     accountNumberController.dispose();
     ifscController.dispose();
     upiController.dispose();

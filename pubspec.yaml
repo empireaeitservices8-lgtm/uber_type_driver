@@ -1,5 +1,5 @@
 name: uber_type_driver
-description: XLIV GO
+description: XLIV GO driver
 
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.

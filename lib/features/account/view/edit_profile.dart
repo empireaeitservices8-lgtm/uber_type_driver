@@ -21,7 +21,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = EditProfileViewModel();
+    _viewModel = EditProfileViewModel()..loadProfile();
   }
 
   @override
@@ -261,6 +261,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 24.h),
                         child: ZipoPrimaryButton(
                           label: 'Save changes',
+                          isLoading: vm.isSaving,
                           onPressed: () => vm.saveProfile(context),
                         ),
                       ),

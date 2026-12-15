@@ -21,7 +21,7 @@ class _DocumentsStatusScreenState extends State<DocumentsStatusScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = DocumentsStatusViewModel();
+    _viewModel = DocumentsStatusViewModel()..loadDocuments();
   }
 
   @override

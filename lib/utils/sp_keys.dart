@@ -9,3 +9,5 @@ const keyUserId = "KEY_USER_ID";
 const keyRoleId = "KEY_ROLE_ID";
 const keyRole = "KEY_ROLE";
 const keyLocalAuthStatus = "local_auth_status";
+const keyIsNewDriver = 'KEY_IS_NEW_DRIVER';
+const keyFcmToken = 'KEY_FCM_TOKEN';

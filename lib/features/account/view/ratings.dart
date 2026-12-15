@@ -20,7 +20,7 @@ class _RatingsScreenState extends State<RatingsScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = RatingsViewModel();
+    _viewModel = RatingsViewModel()..loadRatings();
   }
 
   @override

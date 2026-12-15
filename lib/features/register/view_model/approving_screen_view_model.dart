@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:uber_type_driver/features/dashboard/view/dashboard.dart';
+import 'package:uber_type_driver/features/phone_number/view/phone_number.dart';
+import 'package:uber_type_driver/helpers/sp_helper.dart';
 import 'package:uber_type_driver/providers/view_model.dart';
+import 'package:uber_type_driver/utils/sp_keys.dart' as sp_keys;
 
 class ApprovalStatusItem {
   final String title;
@@ -17,23 +19,31 @@ class ApprovalStatusItem {
 class ApprovingScreenViewModel extends ViewModel {
   final List<ApprovalStatusItem> statusItems = const [
     ApprovalStatusItem(
-      title: 'Documents verified',
-      subtitle: 'Licence, RC and insurance',
-      isCompleted: true,
+      title: 'Documents verification',
+      subtitle: 'Pending review',
+      isCompleted: false,
     ),
     ApprovalStatusItem(
       title: 'Background check',
-      subtitle: 'Completed',
-      isCompleted: true,
+      subtitle: 'Pending',
+      isCompleted: false,
     ),
     ApprovalStatusItem(
       title: 'Vehicle inspection',
-      subtitle: 'Scheduled · 3 Dec, 10 AM',
+      subtitle: 'Pending',
       isCompleted: false,
     ),
   ];
 
-  void onGoToDashboard(BuildContext context) {
-    Navigator.pushNamed(context, DashboardScreen.routeName);
+  Future<void> onGoToLogin(BuildContext context) async {
+    final sp = await SpHelper.getSP();
+    await sp.remove(sp_keys.keyToken);
+    await sp.remove(sp_keys.keyIsNewDriver);
+    if (!context.mounted) return;
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      PhoneNumberScreen.routeName,
+      (route) => false,
+    );
   }
 }

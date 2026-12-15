@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uber_type_driver/features/inbox/repo/inbox_repo.dart';
 import 'package:uber_type_driver/providers/view_model.dart';
 import 'package:uber_type_driver/widgets/zipo_brand_widgets.dart';
 
@@ -38,62 +39,48 @@ class InboxNotificationItem {
 }
 
 class InboxViewModel extends ViewModel {
-  final List<InboxNotificationItem> _messages = [
-    const InboxNotificationItem(
-      id: 'payout',
-      title: 'Payout sent',
-      body: '₹7,980 is on its way to your bank',
-      time: '8:59 AM',
-      icon: Icons.account_balance_wallet_outlined,
-      iconBgColor: ZipoColors.emeraldSoft,
-      iconColor: ZipoColors.emerald,
-      isUnread: true,
-    ),
-    const InboxNotificationItem(
-      id: 'surge',
-      title: 'Surge near City Mall',
-      body: 'Demand is 1.4x for the next 30 min',
-      time: '8:10 AM',
-      icon: Icons.bolt_rounded,
-      iconBgColor: Color(0xFFFFF2D6),
-      iconColor: ZipoColors.driverBadgeAmber,
-      isUnread: true,
-    ),
-    const InboxNotificationItem(
-      id: 'insurance',
-      title: 'Insurance expires soon',
-      body: 'Upload a new copy by 12 Dec',
-      time: 'Yesterday',
-      icon: Icons.description_outlined,
-      iconBgColor: Color(0xFFFFE6E6),
-      iconColor: ZipoColors.errorRed,
-    ),
-    const InboxNotificationItem(
-      id: 'refer',
-      title: 'Refer a driver',
-      body: 'Earn ₹1,000 for every driver',
-      time: 'Yesterday',
-      icon: Icons.card_giftcard_outlined,
-      iconBgColor: ZipoColors.focusedOtpFill,
-      iconColor: ZipoColors.primaryPurple,
-    ),
-    const InboxNotificationItem(
-      id: 'safety',
-      title: 'Safety tip',
-      body: 'Verify the rider PIN before starting',
-      time: '25 Nov',
-      icon: Icons.verified_user_outlined,
-      iconBgColor: ZipoColors.surfaceCard,
-      iconColor: ZipoColors.textLabel,
-    ),
-  ];
+  final InboxRepo _repo = InboxRepo();
+  final List<InboxNotificationItem> _messages = [];
 
   List<InboxNotificationItem> get messages => List.unmodifiable(_messages);
 
-  void markAsRead(String id) {
+  Future<void> loadInbox() async {
+    try {
+      final rawList = await _repo.getInbox();
+      _messages.clear();
+      for (final item in rawList) {
+        final id = (item['id'] ?? '').toString();
+        final title = (item['title'] ?? 'Notification').toString();
+        final body = (item['body'] ?? item['message'] ?? '').toString();
+        final time = (item['created_at'] ?? item['time'] ?? '').toString();
+        final isRead = item['is_read'] == true;
+        _messages.add(
+          InboxNotificationItem(
+            id: id,
+            title: title,
+            body: body,
+            time: time,
+            icon: Icons.notifications_none_rounded,
+            iconBgColor: ZipoColors.focusedOtpFill,
+            iconColor: ZipoColors.primaryPurple,
+            isUnread: !isRead,
+          ),
+        );
+      }
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> markAsRead(String id) async {
     final index = _messages.indexWhere((m) => m.id == id);
     if (index == -1 || !_messages[index].isUnread) return;
     _messages[index] = _messages[index].copyWith(isUnread: false);
     notifyListeners();
+
+    if (id.isNotEmpty) {
+      try {
+        await _repo.markAsRead(id);
+      } catch (_) {}
+    }
   }
 }

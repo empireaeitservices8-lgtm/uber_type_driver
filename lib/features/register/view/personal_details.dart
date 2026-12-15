@@ -251,6 +251,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                         padding: EdgeInsets.fromLTRB(24.w, 8.h, 24.w, 24.h),
                         child: ZipoPrimaryButton(
                           label: 'Continue',
+                          isLoading: vm.isSubmitting,
                           onPressed: () => vm.onContinue(context),
                         ),
                       ),

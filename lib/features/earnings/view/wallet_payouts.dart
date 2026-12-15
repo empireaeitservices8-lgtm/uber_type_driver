@@ -20,7 +20,7 @@ class _WalletPayoutsScreenState extends State<WalletPayoutsScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = WalletPayoutsViewModel();
+    _viewModel = WalletPayoutsViewModel()..loadWallet();
   }
 
   @override
@@ -262,7 +262,24 @@ class _WalletPayoutsScreenState extends State<WalletPayoutsScreen> {
                         ),
                       ),
                       SizedBox(height: 14.h),
-                      ...vm.payouts.map(
+                      if (vm.isFetching)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 24),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (vm.payouts.isEmpty)
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 16.h),
+                          child: Text(
+                            vm.errorMessage ?? 'No payouts yet',
+                            style: TextStyle(
+                              color: ZipoColors.textMuted,
+                              fontSize: 13.5.sp,
+                            ),
+                          ),
+                        )
+                      else
+                        ...vm.payouts.map(
                         (payout) => Padding(
                           padding: EdgeInsets.only(bottom: 16.h),
                           child: Row(

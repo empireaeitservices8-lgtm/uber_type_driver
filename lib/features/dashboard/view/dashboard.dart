@@ -7,6 +7,7 @@ import 'package:uber_type_driver/features/dashboard/view_model/dashboard_view_mo
 import 'package:uber_type_driver/features/earnings/view/earnings.dart';
 import 'package:uber_type_driver/features/home/view/home.dart';
 import 'package:uber_type_driver/features/inbox/view/inbox.dart';
+import 'package:uber_type_driver/helpers/fcm_helper.dart';
 import 'package:uber_type_driver/widgets/zipo_brand_widgets.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -25,6 +26,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _viewModel = DashboardViewModel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      FcmHelper.openPendingRideIfAny();
+    });
   }
 
   @override

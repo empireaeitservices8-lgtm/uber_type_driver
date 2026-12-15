@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:uber_type_driver/features/earnings/repo/earnings_repo.dart';
 import 'package:uber_type_driver/features/earnings/view/incentives.dart';
 import 'package:uber_type_driver/features/earnings/view/trip_history.dart';
 import 'package:uber_type_driver/features/earnings/view/wallet_payouts.dart';
@@ -45,77 +46,155 @@ class EarningsPeriodSummary {
 }
 
 class EarningsViewModel extends ViewModel {
-  static const Map<EarningsPeriod, EarningsPeriodSummary> _periodData = {
-    EarningsPeriod.day: EarningsPeriodSummary(
+  final EarningsRepo _repo = EarningsRepo();
+
+  final Map<EarningsPeriod, EarningsPeriodSummary> _periodData = {
+    EarningsPeriod.day: const EarningsPeriodSummary(
       heading: 'Today',
-      totalFormatted: '₹1,240',
-      trendBadge: '+8.2%',
-      trips: 6,
-      onlineHours: '4.5h',
-      tips: '₹60',
-      cashVsOnline: '₹480 cash · ₹760 online',
-      tripsSubtitle: '6 trips today',
-      defaultSelectedIndex: 3,
+      totalFormatted: '₹0',
+      trendBadge: '0%',
+      trips: 0,
+      onlineHours: '0h',
+      tips: '₹0',
+      cashVsOnline: '₹0 cash · ₹0 online',
+      tripsSubtitle: '0 trips today',
+      defaultSelectedIndex: 0,
       bars: [
-        EarningsBarData(label: '8a', amount: 180, normalizedHeight: 0.42),
-        EarningsBarData(label: '10a', amount: 240, normalizedHeight: 0.60),
-        EarningsBarData(label: '12p', amount: 140, normalizedHeight: 0.34),
-        EarningsBarData(label: '2p', amount: 310, normalizedHeight: 0.92),
-        EarningsBarData(label: '4p', amount: 190, normalizedHeight: 0.50),
-        EarningsBarData(label: '6p', amount: 180, normalizedHeight: 0.46),
+        EarningsBarData(label: '8a', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: '10a', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: '12p', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: '2p', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: '4p', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: '6p', amount: 0, normalizedHeight: 0.06),
       ],
     ),
-    EarningsPeriod.week: EarningsPeriodSummary(
+    EarningsPeriod.week: const EarningsPeriodSummary(
       heading: 'This week',
-      totalFormatted: '₹8,420',
-      trendBadge: '+12.4%',
-      trips: 42,
-      onlineHours: '31h',
-      tips: '₹320',
-      cashVsOnline: '₹3,200 cash · ₹5,220 online',
-      tripsSubtitle: '42 trips this week',
-      defaultSelectedIndex: 3,
+      totalFormatted: '₹0',
+      trendBadge: '0%',
+      trips: 0,
+      onlineHours: '0h',
+      tips: '₹0',
+      cashVsOnline: '₹0 cash · ₹0 online',
+      tripsSubtitle: '0 trips this week',
+      defaultSelectedIndex: 0,
       bars: [
-        EarningsBarData(label: 'Mon', amount: 890, normalizedHeight: 0.46),
-        EarningsBarData(label: 'Tue', amount: 1210, normalizedHeight: 0.68),
-        EarningsBarData(label: 'Wed', amount: 740, normalizedHeight: 0.38),
-        EarningsBarData(label: 'Thu', amount: 1540, normalizedHeight: 0.96),
-        EarningsBarData(label: 'Fri', amount: 1120, normalizedHeight: 0.60),
-        EarningsBarData(label: 'Sat', amount: 1420, normalizedHeight: 0.86),
-        EarningsBarData(label: 'Sun', amount: 640, normalizedHeight: 0.32),
+        EarningsBarData(label: 'Mon', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: 'Tue', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: 'Wed', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: 'Thu', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: 'Fri', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: 'Sat', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: 'Sun', amount: 0, normalizedHeight: 0.06),
       ],
     ),
-    EarningsPeriod.month: EarningsPeriodSummary(
+    EarningsPeriod.month: const EarningsPeriodSummary(
       heading: 'This month',
-      totalFormatted: '₹32,680',
-      trendBadge: '+16.8%',
-      trips: 168,
-      onlineHours: '124h',
-      tips: '₹1,240',
-      cashVsOnline: '₹12,400 cash · ₹20,280 online',
-      tripsSubtitle: '168 trips this month',
-      defaultSelectedIndex: 2,
+      totalFormatted: '₹0',
+      trendBadge: '0%',
+      trips: 0,
+      onlineHours: '0h',
+      tips: '₹0',
+      cashVsOnline: '₹0 cash · ₹0 online',
+      tripsSubtitle: '0 trips this month',
+      defaultSelectedIndex: 0,
       bars: [
-        EarningsBarData(label: 'W1', amount: 7420, normalizedHeight: 0.72),
-        EarningsBarData(label: 'W2', amount: 8140, normalizedHeight: 0.82),
-        EarningsBarData(label: 'W3', amount: 9180, normalizedHeight: 0.96),
-        EarningsBarData(label: 'W4', amount: 7940, normalizedHeight: 0.78),
+        EarningsBarData(label: 'W1', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: 'W2', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: 'W3', amount: 0, normalizedHeight: 0.06),
+        EarningsBarData(label: 'W4', amount: 0, normalizedHeight: 0.06),
       ],
     ),
   };
 
   EarningsPeriod _selectedPeriod = EarningsPeriod.week;
-  int _selectedBarIndex = 3;
+  int _selectedBarIndex = 0;
 
   EarningsPeriod get selectedPeriod => _selectedPeriod;
   EarningsPeriodSummary get summary => _periodData[_selectedPeriod]!;
   int get selectedBarIndex => _selectedBarIndex;
+
+  Future<void> loadEarnings({EarningsPeriod? period}) async {
+    final target = period ?? _selectedPeriod;
+    try {
+      final data = await _repo.getEarnings(period: target.name);
+      final current = _periodData[target]!;
+      final totalVal = double.tryParse(
+            (data['total_earnings'] ?? data['total'] ?? 0).toString(),
+          )?.round() ??
+          0;
+      final trips = int.tryParse(
+            (data['trips'] ?? data['total_trips'] ?? 0).toString(),
+          ) ??
+          0;
+      final rawHours = (data['online_hours'] ?? '0').toString();
+      final onlineHours = rawHours.endsWith('h') ? rawHours : '${rawHours}h';
+      final tipsVal = double.tryParse((data['tips'] ?? 0).toString())?.round() ?? 0;
+      final cashVal =
+          double.tryParse((data['cash_earnings'] ?? data['cash'] ?? 0).toString())
+                  ?.round() ??
+              0;
+      final onlineVal = double.tryParse(
+            (data['online_earnings'] ?? data['online'] ?? 0).toString(),
+          )?.round() ??
+          0;
+      final trend = (data['trend'] ?? data['trend_badge'] ?? '0%').toString();
+
+      List<EarningsBarData> bars = current.bars;
+      final rawBars = data['bars'] ?? data['daily_breakdown'] ?? data['chart'];
+      if (rawBars is List && rawBars.isNotEmpty) {
+        final parsed = rawBars.whereType<Map>().map((m) {
+          final amt =
+              double.tryParse((m['amount'] ?? m['earnings'] ?? 0).toString())
+                      ?.round() ??
+                  0;
+          final lbl = (m['label'] ?? m['day'] ?? '').toString();
+          return (lbl, amt);
+        }).toList();
+        if (parsed.isNotEmpty) {
+          final maxAmt = parsed.fold<int>(
+            1,
+            (prev, el) => el.$2 > prev ? el.$2 : prev,
+          );
+          bars = parsed
+              .map(
+                (el) => EarningsBarData(
+                  label: el.$1,
+                  amount: el.$2,
+                  normalizedHeight:
+                      el.$2 <= 0 ? 0.06 : (el.$2 / maxAmt).clamp(0.12, 1.0),
+                ),
+              )
+              .toList();
+        }
+      }
+
+      _periodData[target] = EarningsPeriodSummary(
+        heading: current.heading,
+        totalFormatted: formatAmount(totalVal),
+        trendBadge: trend,
+        trips: trips,
+        onlineHours: onlineHours,
+        tips: formatAmount(tipsVal),
+        cashVsOnline:
+            '${formatAmount(cashVal)} cash · ${formatAmount(onlineVal)} online',
+        tripsSubtitle: '$trips trips ${current.heading.toLowerCase()}',
+        bars: bars,
+        defaultSelectedIndex: 0,
+      );
+      if (_selectedBarIndex >= bars.length) {
+        _selectedBarIndex = 0;
+      }
+      notifyListeners();
+    } catch (_) {}
+  }
 
   void selectPeriod(EarningsPeriod period) {
     if (_selectedPeriod == period) return;
     _selectedPeriod = period;
     _selectedBarIndex = _periodData[period]!.defaultSelectedIndex;
     notifyListeners();
+    loadEarnings(period: period);
   }
 
   void selectBar(int index) {

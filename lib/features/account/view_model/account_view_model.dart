@@ -12,17 +12,73 @@ import 'package:uber_type_driver/features/earnings/view/earnings.dart';
 import 'package:uber_type_driver/features/earnings/view/incentives.dart';
 import 'package:uber_type_driver/features/earnings/view/wallet_payouts.dart';
 import 'package:uber_type_driver/features/onboarding/view/onboarding.dart';
+import 'package:uber_type_driver/helpers/sp_helper.dart';
 import 'package:uber_type_driver/providers/view_model.dart';
+import 'package:uber_type_driver/features/account/repo/account_repo.dart';
+import 'package:uber_type_driver/utils/sp_keys.dart' as sp_keys;
+import 'package:uber_type_driver/widgets/zipo_brand_widgets.dart';
 
 class AccountViewModel extends ViewModel {
-  final String driverName = 'Daniel Kurian';
-  final String driverInitial = 'D';
-  final String rating = '4.92';
-  final String totalTrips = '1,240 trips';
-  final String questSummary = '14 of 20 trips · ₹1,500 bonus';
+  final AccountRepo _repo = AccountRepo();
 
-  void openEditProfile(BuildContext context) {
-    Navigator.pushNamed(context, EditProfileScreen.routeName);
+  String _driverName = '';
+  String _rating = '0.0';
+  String _totalTrips = '0 trips';
+  String _questSummary = 'View weekly incentives';
+  bool _isLoggingOut = false;
+
+  String get driverName => _driverName.isEmpty ? 'Driver' : _driverName;
+  String get driverInitial {
+    final trimmed = _driverName.trim();
+    if (trimmed.isEmpty) return 'D';
+    return trimmed[0].toUpperCase();
+  }
+
+  String get rating => _rating;
+  String get totalTrips => _totalTrips;
+  String get questSummary => _questSummary;
+  bool get isLoggingOut => _isLoggingOut;
+
+  Future<void> loadProfile() async {
+    final cachedName = await SpHelper.getString(sp_keys.keyUserName);
+    if (cachedName != null && cachedName.trim().isNotEmpty) {
+      _driverName = cachedName.trim();
+      notifyListeners();
+    }
+
+    try {
+      final profile = await _repo.getProfile();
+      final name = profile['full_name']?.toString().trim() ??
+          profile['name']?.toString().trim();
+      if (name != null && name.isNotEmpty) {
+        _driverName = name;
+      }
+      final ratingVal = profile['rating']?.toString().trim();
+      if (ratingVal != null && ratingVal.isNotEmpty) {
+        _rating = ratingVal;
+      }
+      final tripsVal = profile['total_trips'] ?? profile['trips_count'];
+      if (tripsVal != null) {
+        _totalTrips = '$tripsVal trips';
+      }
+      final questVal = profile['quest_summary']?.toString().trim();
+      if (questVal != null && questVal.isNotEmpty) {
+        _questSummary = questVal;
+      }
+      notifyListeners();
+    } catch (_) {
+      // Keep cached values if profile endpoint is unavailable.
+    }
+  }
+
+  Future<void> openEditProfile(BuildContext context) async {
+    final updated = await Navigator.pushNamed(
+      context,
+      EditProfileScreen.routeName,
+    );
+    if (updated == true) {
+      await loadProfile();
+    }
   }
 
   void openRatings(BuildContext context) {
@@ -69,7 +125,28 @@ class AccountViewModel extends ViewModel {
     Navigator.pushNamed(context, SettingsScreen.routeName);
   }
 
-  void logout(BuildContext context) {
-    Navigator.pushNamed(context, OnboardingScreen.routeName);
+  Future<void> logout(BuildContext context) async {
+    if (_isLoggingOut) return;
+    final confirmed = await showLogoutConfirmationDialog(context);
+    if (!confirmed || !context.mounted) return;
+
+    _isLoggingOut = true;
+    notifyListeners();
+
+    try {
+      await _repo.logout();
+    } catch (_) {
+      // Even if remote logout fails, local session is already cleared in repo.
+    } finally {
+      _isLoggingOut = false;
+      notifyListeners();
+    }
+
+    if (!context.mounted) return;
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      OnboardingScreen.routeName,
+      (route) => false,
+    );
   }
 }

@@ -8,10 +8,12 @@ import 'package:uber_type_driver/widgets/zipo_brand_widgets.dart';
 class OtpVerifyParams {
   final String countryCode;
   final String phoneNumber;
+  final String rawPhoneNumber;
 
   const OtpVerifyParams({
     this.countryCode = '+91',
-    this.phoneNumber = '98765 43210',
+    this.phoneNumber = '',
+    this.rawPhoneNumber = '',
   });
 }
 
@@ -37,7 +39,12 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen>
   @override
   void initState() {
     super.initState();
-    _viewModel = OtpVerifyViewModel()..startResendTimer();
+    _viewModel = OtpVerifyViewModel()
+      ..init(
+        phoneNumber: widget.params.rawPhoneNumber.isNotEmpty
+            ? widget.params.rawPhoneNumber
+            : widget.params.phoneNumber,
+      );
     _cursorController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 550),

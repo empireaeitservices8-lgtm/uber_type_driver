@@ -20,7 +20,7 @@ class _EarningsScreenState extends State<EarningsScreen> {
   @override
   void initState() {
     super.initState();
-    _viewModel = EarningsViewModel();
+    _viewModel = EarningsViewModel()..loadEarnings();
   }
 
   @override

@@ -95,14 +95,26 @@ class _TripHistoryScreenState extends State<TripHistoryScreen> {
                       ),
                       SizedBox(height: 18.h),
                       Expanded(
-                        child: ListView.separated(
-                          padding: EdgeInsets.only(bottom: 24.h),
-                          itemCount: trips.length,
-                          separatorBuilder: (_, __) => SizedBox(height: 12.h),
-                          itemBuilder: (context, index) {
-                            return _TripHistoryCard(item: trips[index]);
-                          },
-                        ),
+                        child: trips.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'No trips yet',
+                                  style: TextStyle(
+                                    color: ZipoColors.textMuted,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              )
+                            : ListView.separated(
+                                padding: EdgeInsets.only(bottom: 24.h),
+                                itemCount: trips.length,
+                                separatorBuilder: (_, __) =>
+                                    SizedBox(height: 12.h),
+                                itemBuilder: (context, index) {
+                                  return _TripHistoryCard(item: trips[index]);
+                                },
+                              ),
                       ),
                     ],
                   ),

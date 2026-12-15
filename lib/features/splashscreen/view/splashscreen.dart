@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:uber_type_driver/features/onboarding/view/onboarding.dart';
+import 'package:uber_type_driver/features/dashboard/view/dashboard.dart';
+import 'package:uber_type_driver/features/phone_number/view/phone_number.dart';
 import 'package:uber_type_driver/features/splashscreen/view_model/splash_view_model.dart';
 import 'package:uber_type_driver/providers/theme_provider.dart';
 import 'package:uber_type_driver/widgets/zipo_brand_widgets.dart';
@@ -106,9 +107,14 @@ class _SplashScreenState extends State<SplashScreen>
       if (!mounted) return;
       context.read<ThemeProvider>().applySavedTheme(context);
       _splashViewModel.startSplashSequence(
-        onComplete: () {
+        onComplete: (isLoggedIn) {
           if (!mounted) return;
-          Navigator.pushNamed(context, OnboardingScreen.routeName);
+          Navigator.pushReplacementNamed(
+            context,
+            isLoggedIn
+                ? DashboardScreen.routeName
+                : PhoneNumberScreen.routeName,
+          );
         },
       );
     });
