@@ -41,7 +41,29 @@ class TripRepo {
       urlAcceptRide(rideId),
       requiresAuth: true,
     );
-    return _asMap(response.data);
+    return _unwrapRideMap(response.data);
+  }
+
+  Future<Map<String, dynamic>> declineRide(int rideId) async {
+    final response = await _apiService.postRequest(
+      urlDeclineRide(rideId),
+      requiresAuth: true,
+    );
+    return _unwrapRideMap(response.data);
+  }
+
+  static Map<String, dynamic> _unwrapRideMap(dynamic raw) {
+    if (raw is Map) {
+      final map = Map<String, dynamic>.from(raw);
+      if (map['data'] is Map) {
+        return Map<String, dynamic>.from(map['data'] as Map);
+      }
+      if (map['ride'] is Map) {
+        return Map<String, dynamic>.from(map['ride'] as Map);
+      }
+      return map;
+    }
+    return <String, dynamic>{};
   }
 
   Future<Map<String, dynamic>> markArrived(int rideId) async {
@@ -49,7 +71,7 @@ class TripRepo {
       urlArrivedRide(rideId),
       requiresAuth: true,
     );
-    return _asMap(response.data);
+    return _unwrapRideMap(response.data);
   }
 
   Future<Map<String, dynamic>> startRide(
@@ -63,7 +85,7 @@ class TripRepo {
         'ride_pin': ridePin,
       },
     );
-    return _asMap(response.data);
+    return _unwrapRideMap(response.data);
   }
 
   Future<Map<String, dynamic>> completeRide(int rideId) async {
@@ -71,11 +93,6 @@ class TripRepo {
       urlCompleteRide(rideId),
       requiresAuth: true,
     );
-    return _asMap(response.data);
-  }
-
-  static Map<String, dynamic> _asMap(dynamic raw) {
-    if (raw is Map) return Map<String, dynamic>.from(raw);
-    return <String, dynamic>{};
+    return _unwrapRideMap(response.data);
   }
 }

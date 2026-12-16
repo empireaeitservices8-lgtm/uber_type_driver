@@ -7,6 +7,7 @@ import 'package:uber_type_driver/features/trip/view/chat_with_rider.dart';
 import 'package:uber_type_driver/features/trip/view/collect_payment.dart';
 import 'package:uber_type_driver/providers/view_model.dart';
 import 'package:uber_type_driver/services/web_api_services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 enum TripStage {
   rideRequest,
@@ -28,18 +29,23 @@ class TripViewModel extends ViewModel {
   int _freeWaitSecondsLeft = initialFreeWaitSeconds;
   String _pin = '';
   String? _pinError;
+  String? _requestError;
   bool _isBusy = false;
+  bool _isDeclining = false;
 
   Timer? _requestTimer;
   Timer? _waitTimer;
 
   int? rideId;
+  String status = '';
   String vehicleCategory = '';
   String paymentMethod = '';
   String fare = '₹0';
   String estimatedEarning = '₹0';
   String tripDistance = '0 km';
+  String durationText = '';
   String riderName = '';
+  String riderPhone = '';
   String riderInitial = 'R';
   String riderRating = '0.0';
   int riderTrips = 0;
@@ -55,22 +61,45 @@ class TripViewModel extends ViewModel {
   int get freeWaitSecondsLeft => _freeWaitSecondsLeft;
   String get pin => _pin;
   String? get pinError => _pinError;
+  String? get requestError => _requestError;
   bool get isBusy => _isBusy;
+  bool get isDeclining => _isDeclining;
+
+  static String _formatPaymentMethod(String raw) {
+    final lower = raw.trim().toLowerCase();
+    if (lower.isEmpty) return '';
+    if (lower == 'cash') return 'Cash payment';
+    if (lower == 'wallet') return 'Wallet payment';
+    if (lower == 'upi') return 'UPI payment';
+    if (lower == 'card') return 'Card payment';
+    return raw.trim()[0].toUpperCase() + raw.trim().substring(1);
+  }
 
   void initFromRideData(Map<String, dynamic>? data) {
     if (data == null) return;
     final rawId = data['id'] ?? data['ride_id'];
     if (rawId != null) {
-      rideId = int.tryParse(rawId.toString());
+      rideId = int.tryParse(rawId.toString()) ?? rideId;
     }
-    vehicleCategory = (data['vehicle_category'] ??
+    if (data['status'] != null) {
+      status = data['status'].toString();
+    }
+    vehicleCategory = (data['category'] ??
+            data['vehicle_category'] ??
             data['vehicle_type'] ??
-            'XLIV GO Ride')
+            (vehicleCategory.isNotEmpty ? vehicleCategory : 'XLIV GO Ride'))
         .toString();
-    paymentMethod =
-        (data['payment_method'] ?? data['payment_type'] ?? '').toString();
+    final rawPayment = data['payment_method_type'] ??
+        data['payment_method'] ??
+        data['payment_type'];
+    if (rawPayment != null && rawPayment.toString().trim().isNotEmpty) {
+      paymentMethod = _formatPaymentMethod(rawPayment.toString());
+    }
 
-    final rawFare = data['fare'] ?? data['estimated_fare'] ?? data['amount'];
+    final rawFare = data['total_fare'] ??
+        data['fare'] ??
+        data['estimated_fare'] ??
+        data['amount'];
     if (rawFare != null && rawFare.toString().trim().isNotEmpty) {
       final str = rawFare.toString().trim();
       fare = str.startsWith('₹') ? str : '₹$str';
@@ -82,10 +111,15 @@ class TripViewModel extends ViewModel {
       estimatedEarning = str.startsWith('₹') ? str : '₹$str';
     }
     final rawDist =
-        data['distance'] ?? data['trip_distance'] ?? data['distance_km'];
+        data['distance_km'] ?? data['distance'] ?? data['trip_distance'];
     if (rawDist != null && rawDist.toString().trim().isNotEmpty) {
       final str = rawDist.toString().trim();
       tripDistance = str.contains('km') ? str : '$str km';
+    }
+    final rawDuration = data['duration_min'] ?? data['duration'];
+    if (rawDuration != null && rawDuration.toString().trim().isNotEmpty) {
+      final str = rawDuration.toString().trim();
+      durationText = str.contains('min') ? str : '$str min';
     }
 
     final rider = data['rider'] is Map
@@ -95,6 +129,11 @@ class TripViewModel extends ViewModel {
             rider['full_name'] ??
             rider['name'] ??
             riderName)
+        .toString();
+    riderPhone = (data['rider_phone'] ??
+            rider['phone_number'] ??
+            rider['phone'] ??
+            riderPhone)
         .toString();
     if (riderName.trim().isNotEmpty) {
       riderInitial = riderName.trim()[0].toUpperCase();
@@ -122,11 +161,17 @@ class TripViewModel extends ViewModel {
             data['dropoff'] ??
             dropoffAddress)
         .toString();
-    dropoffMeta = (data['dropoff_meta'] ??
-            data['dropoff_eta'] ??
-            data['dropoff_distance'] ??
-            dropoffMeta)
-        .toString();
+    final rawDropMeta = data['dropoff_meta'] ??
+        data['dropoff_eta'] ??
+        data['dropoff_distance'];
+    if (rawDropMeta != null && rawDropMeta.toString().trim().isNotEmpty) {
+      dropoffMeta = rawDropMeta.toString();
+    } else if (tripDistance != '0 km' || durationText.isNotEmpty) {
+      dropoffMeta = [
+        if (tripDistance != '0 km') tripDistance,
+        if (durationText.isNotEmpty) durationText,
+      ].join(' · ');
+    }
 
     final rawTimeout =
         data['countdown_seconds'] ?? data['timeout'] ?? data['expires_in'];
@@ -202,50 +247,127 @@ class TripViewModel extends ViewModel {
     });
   }
 
-  Future<void> acceptRide() async {
+  Future<void> acceptRide(BuildContext context) async {
     if (_isBusy) return;
     _requestTimer?.cancel();
+    _requestError = null;
     _isBusy = true;
     notifyListeners();
 
     try {
-      if (rideId != null) {
-        final res = await _repo.acceptRide(rideId!);
-        initFromRideData(res);
+      if (rideId == null) {
+        await _hydrateFromPendingRequests();
       }
+      if (rideId == null) {
+        throw Exception('Ride ID is missing. Unable to accept this ride.');
+      }
+
+      final res = await _repo.acceptRide(rideId!);
+      initFromRideData(res);
       _stage = TripStage.navigateToPickup;
     } catch (e) {
-      _pinError = WebAPIService.extractErrorMessage(e);
+      _requestError = WebAPIService.extractErrorMessage(e);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(_requestError!),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     } finally {
       _isBusy = false;
       notifyListeners();
     }
   }
 
-  void declineRide(BuildContext context) {
+  Future<void> declineRide(BuildContext context) async {
+    if (_isBusy || _isDeclining) return;
     _requestTimer?.cancel();
-    Navigator.of(context).pop();
+    _requestError = null;
+    _isDeclining = true;
+    notifyListeners();
+
+    try {
+      if (rideId == null) {
+        await _hydrateFromPendingRequests();
+      }
+      if (rideId != null) {
+        final res = await _repo.declineRide(rideId!);
+        final msg = res['message']?.toString().trim();
+        if (context.mounted && msg != null && msg.isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(msg),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
+      if (context.mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      _requestError = WebAPIService.extractErrorMessage(e);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(_requestError!),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      _isDeclining = false;
+      notifyListeners();
+    }
   }
 
-  Future<void> markArrived() async {
+  Future<void> markArrived(BuildContext context) async {
     if (_isBusy) return;
     _isBusy = true;
     notifyListeners();
 
     try {
-      if (rideId != null) {
-        await _repo.markArrived(rideId!);
+      if (rideId == null) {
+        throw Exception('Ride ID is missing. Unable to mark arrived.');
       }
+      final res = await _repo.markArrived(rideId!);
+      initFromRideData(res);
       _stage = TripStage.arrivedAtPickup;
       _pin = '';
       _pinError = null;
       _startFreeWaitTimer();
     } catch (e) {
-      _pinError = WebAPIService.extractErrorMessage(e);
+      final msg = WebAPIService.extractErrorMessage(e);
+      _pinError = msg;
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(msg),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     } finally {
       _isBusy = false;
       notifyListeners();
     }
+  }
+
+  Future<void> callRider(BuildContext context) async {
+    if (riderPhone.trim().isNotEmpty) {
+      final uri = Uri(scheme: 'tel', path: riderPhone.trim());
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri);
+        return;
+      }
+    }
+    if (!context.mounted) return;
+    showQuickActionMessage(
+      context,
+      riderName.isNotEmpty ? 'Calling $riderName...' : 'Calling rider...',
+    );
   }
 
   void _startFreeWaitTimer() {
@@ -276,7 +398,7 @@ class TripViewModel extends ViewModel {
     notifyListeners();
   }
 
-  Future<void> startTrip() async {
+  Future<void> startTrip(BuildContext context) async {
     if (_isBusy) return;
     if (_pin.length < pinLength) {
       _pinError = 'Enter the 4-digit PIN from rider to start the trip';
@@ -289,13 +411,24 @@ class TripViewModel extends ViewModel {
     notifyListeners();
 
     try {
-      if (rideId != null) {
-        await _repo.startRide(rideId!, ridePin: _pin);
+      if (rideId == null) {
+        throw Exception('Ride ID is missing. Unable to start this trip.');
       }
+      final res = await _repo.startRide(rideId!, ridePin: _pin);
+      initFromRideData(res);
       _waitTimer?.cancel();
       _stage = TripStage.tripInProgress;
     } catch (e) {
-      _pinError = WebAPIService.extractErrorMessage(e);
+      final msg = WebAPIService.extractErrorMessage(e);
+      _pinError = msg;
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(msg),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     } finally {
       _isBusy = false;
       notifyListeners();
@@ -331,11 +464,11 @@ class TripViewModel extends ViewModel {
     _isBusy = true;
     notifyListeners();
 
-    Map<String, dynamic> completedData = {};
     try {
-      if (rideId != null) {
-        completedData = await _repo.completeRide(rideId!);
+      if (rideId == null) {
+        throw Exception('Ride ID is missing. Unable to complete this trip.');
       }
+      final completedData = await _repo.completeRide(rideId!);
       _isBusy = false;
       notifyListeners();
 
@@ -345,10 +478,15 @@ class TripViewModel extends ViewModel {
         CollectPaymentScreen.routeName,
         arguments: {
           ...completedData,
-          'routeSummary': '$pickupAddress to $dropoffAddress',
-          'riderFirstName': riderName,
-          'totalCollectAmount': completedData['fare'] ?? fare,
+          'routeSummary': completedData['route'] ??
+              '$pickupAddress to $dropoffAddress',
+          'riderFirstName':
+              completedData['rider_name'] ?? riderName,
+          'totalCollectAmount': completedData['total_fare'] ??
+              completedData['fare'] ??
+              fare,
           'yourEarnings': completedData['driver_earning'] ?? estimatedEarning,
+          'paymentMethodFallback': paymentMethod,
         },
       );
     } catch (e) {

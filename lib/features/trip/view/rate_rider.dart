@@ -21,6 +21,12 @@ class _RateRiderScreenState extends State<RateRiderScreen> {
   void initState() {
     super.initState();
     _viewModel = RateRiderViewModel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is Map && args['riderName'] != null) {
+        _viewModel.init(riderName: args['riderName']?.toString());
+      }
+    });
   }
 
   @override

@@ -24,6 +24,7 @@ String urlDriverStatus = '${urlBase}api/driver/status/';
 String urlCreateRideRequest = '${urlBase}api/driver/rides/create-request/';
 String urlRideRequests = '${urlBase}api/driver/rides/requests/';
 String urlAcceptRide(int rideId) => '${urlBase}api/driver/rides/$rideId/accept/';
+String urlDeclineRide(int rideId) => '${urlBase}api/driver/rides/$rideId/decline/';
 String urlArrivedRide(int rideId) => '${urlBase}api/driver/rides/$rideId/arrived/';
 String urlStartRide(int rideId) => '${urlBase}api/driver/rides/$rideId/start/';
 String urlCompleteRide(int rideId) => '${urlBase}api/driver/rides/$rideId/complete/';

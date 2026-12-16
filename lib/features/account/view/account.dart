@@ -236,13 +236,6 @@ class _AccountScreenState extends State<AccountScreen> {
                         child: Column(
                           children: [
                             _AccountMenuRow(
-                              icon: Icons.star_outline_rounded,
-                              title: 'Ratings',
-                              trailingText: vm.rating,
-                              onTap: () => vm.openRatings(context),
-                            ),
-                            _MenuDivider(),
-                            _AccountMenuRow(
                               icon: Icons.directions_car_outlined,
                               title: 'Vehicle details',
                               onTap: () => vm.openVehicleDetails(context),
@@ -252,12 +245,6 @@ class _AccountScreenState extends State<AccountScreen> {
                               icon: Icons.account_balance_outlined,
                               title: 'Bank details',
                               onTap: () => vm.openBankDetails(context),
-                            ),
-                            _MenuDivider(),
-                            _AccountMenuRow(
-                              icon: Icons.verified_user_outlined,
-                              title: 'Safety toolkit',
-                              onTap: () => vm.openSafetyToolkit(context),
                             ),
                             _MenuDivider(),
                             _AccountMenuRow(
@@ -350,13 +337,11 @@ class _QuickTile extends StatelessWidget {
 class _AccountMenuRow extends StatelessWidget {
   final IconData icon;
   final String title;
-  final String? trailingText;
   final VoidCallback onTap;
 
   const _AccountMenuRow({
     required this.icon,
     required this.title,
-    this.trailingText,
     required this.onTap,
   });
 
@@ -394,17 +379,6 @@ class _AccountMenuRow extends StatelessWidget {
                 ),
               ),
             ),
-            if (trailingText != null) ...[
-              Text(
-                trailingText!,
-                style: TextStyle(
-                  color: ZipoColors.driverBadgeAmber,
-                  fontSize: 13.5.sp,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(width: 6.w),
-            ],
             Icon(
               Icons.chevron_right_rounded,
               color: ZipoColors.textMuted,

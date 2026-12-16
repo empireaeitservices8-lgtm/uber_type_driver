@@ -21,6 +21,14 @@ class RateRiderViewModel extends ViewModel {
   int get rating => _rating;
   Set<String> get selectedTags => Set.unmodifiable(_selectedTags);
 
+  void init({String? riderName}) {
+    if (riderName != null && riderName.trim().isNotEmpty) {
+      riderFirstName = riderName.trim();
+      riderInitial = riderFirstName[0].toUpperCase();
+      notifyListeners();
+    }
+  }
+
   void setRating(int value) {
     if (_rating == value) return;
     _rating = value;

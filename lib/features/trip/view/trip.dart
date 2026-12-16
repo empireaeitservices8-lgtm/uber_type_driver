@@ -330,21 +330,31 @@ class _TopStageBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Turn right onto Main Road',
+                      vm.pickupAddress.isNotEmpty
+                          ? vm.pickupAddress
+                          : 'Navigate to pickup',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 14.5.sp,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      'in 300 m · then continue 800 m',
-                      style: TextStyle(
-                        color: ZipoColors.mutedLavender,
-                        fontSize: 12.sp,
+                    if (vm.pickupMeta.isNotEmpty || vm.tripDistance != '0 km') ...[
+                      SizedBox(height: 2.h),
+                      Text(
+                        vm.pickupMeta.isNotEmpty
+                            ? vm.pickupMeta
+                            : '${vm.tripDistance}${vm.durationText.isNotEmpty ? ' · ${vm.durationText}' : ''}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: ZipoColors.mutedLavender,
+                          fontSize: 12.sp,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
@@ -382,20 +392,28 @@ class _TopStageBanner extends StatelessWidget {
                   children: [
                     Text(
                       'Head to ${vm.dropoffAddress}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 14.5.sp,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      'Arrive by 8:58 AM',
-                      style: TextStyle(
-                        color: ZipoColors.mutedLavender,
-                        fontSize: 12.sp,
+                    if (vm.tripDistance != '0 km' ||
+                        vm.durationText.isNotEmpty) ...[
+                      SizedBox(height: 2.h),
+                      Text(
+                        [
+                          if (vm.tripDistance != '0 km') vm.tripDistance,
+                          if (vm.durationText.isNotEmpty) vm.durationText,
+                        ].join(' · '),
+                        style: TextStyle(
+                          color: ZipoColors.mutedLavender,
+                          fontSize: 12.sp,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),

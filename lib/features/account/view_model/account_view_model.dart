@@ -53,7 +53,8 @@ class AccountViewModel extends ViewModel {
       if (name != null && name.isNotEmpty) {
         _driverName = name;
       }
-      final ratingVal = profile['rating']?.toString().trim();
+      final ratingVal =
+          (profile['rating'] ?? profile['average_rating'])?.toString().trim();
       if (ratingVal != null && ratingVal.isNotEmpty) {
         _rating = ratingVal;
       }
@@ -61,7 +62,10 @@ class AccountViewModel extends ViewModel {
       if (tripsVal != null) {
         _totalTrips = '$tripsVal trips';
       }
-      final questVal = profile['quest_summary']?.toString().trim();
+      final questVal =
+          (profile['quest_summary'] ?? profile['weekly_quest_summary'])
+              ?.toString()
+              .trim();
       if (questVal != null && questVal.isNotEmpty) {
         _questSummary = questVal;
       }

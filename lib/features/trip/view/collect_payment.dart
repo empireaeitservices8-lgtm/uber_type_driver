@@ -21,6 +21,12 @@ class _CollectPaymentScreenState extends State<CollectPaymentScreen> {
   void initState() {
     super.initState();
     _viewModel = CollectPaymentViewModel();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is Map) {
+        _viewModel.initFromCompletedData(Map<String, dynamic>.from(args));
+      }
+    });
   }
 
   @override
@@ -85,6 +91,7 @@ class _CollectPaymentScreenState extends State<CollectPaymentScreen> {
                               SizedBox(height: 4.h),
                               Text(
                                 vm.routeSummary,
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: ZipoColors.textMuted,
                                   fontSize: 13.sp,
@@ -103,7 +110,12 @@ class _CollectPaymentScreenState extends State<CollectPaymentScreen> {
                               ),
                               SizedBox(height: 4.h),
                               Text(
-                                'Collect from rider',
+                                vm.isCashPayment
+                                    ? 'Collect from rider'
+                                    : (vm.completionMessage.isNotEmpty
+                                        ? vm.completionMessage
+                                        : 'Total trip fare'),
+                                textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: ZipoColors.textMuted,
                                   fontSize: 12.5.sp,
@@ -193,27 +205,34 @@ class _CollectPaymentScreenState extends State<CollectPaymentScreen> {
                                       size: 20.sp,
                                     ),
                                     SizedBox(width: 12.w),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Cash payment',
-                                          style: TextStyle(
-                                            color: ZipoColors.textDark,
-                                            fontSize: 13.5.sp,
-                                            fontWeight: FontWeight.w700,
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            vm.paymentMethod,
+                                            style: TextStyle(
+                                              color: ZipoColors.textDark,
+                                              fontSize: 13.5.sp,
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                           ),
-                                        ),
-                                        SizedBox(height: 2.h),
-                                        Text(
-                                          'Collect ${vm.totalCollectAmount} from ${vm.riderFirstName}',
-                                          style: TextStyle(
-                                            color: ZipoColors.textLabel,
-                                            fontSize: 12.sp,
+                                          SizedBox(height: 2.h),
+                                          Text(
+                                            vm.isCashPayment
+                                                ? 'Collect ${vm.totalCollectAmount} from ${vm.riderFirstName}'
+                                                : (vm.completionMessage
+                                                        .isNotEmpty
+                                                    ? vm.completionMessage
+                                                    : 'Paid via ${vm.paymentMethod}'),
+                                            style: TextStyle(
+                                              color: ZipoColors.textLabel,
+                                              fontSize: 12.sp,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -226,7 +245,9 @@ class _CollectPaymentScreenState extends State<CollectPaymentScreen> {
                       Padding(
                         padding: EdgeInsets.only(top: 8.h, bottom: 24.h),
                         child: ZipoPrimaryButton(
-                          label: 'Collect ${vm.totalCollectAmount} cash',
+                          label: vm.isCashPayment
+                              ? 'Collect ${vm.totalCollectAmount} cash'
+                              : 'Continue',
                           onPressed: () => vm.onCollectCash(context),
                         ),
                       ),

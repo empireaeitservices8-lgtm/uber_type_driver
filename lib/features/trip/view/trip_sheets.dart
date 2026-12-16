@@ -236,6 +236,17 @@ class RideRequestSheet extends StatelessWidget {
             ),
           ],
         ),
+        if (vm.requestError != null) ...[
+          SizedBox(height: 12.h),
+          Text(
+            vm.requestError!,
+            style: TextStyle(
+              color: ZipoColors.errorRed,
+              fontSize: 12.5.sp,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
         SizedBox(height: 22.h),
         Row(
           children: [
@@ -244,7 +255,9 @@ class RideRequestSheet extends StatelessWidget {
               child: SizedBox(
                 height: 52.h,
                 child: OutlinedButton(
-                  onPressed: () => vm.declineRide(context),
+                  onPressed: (vm.isBusy || vm.isDeclining)
+                      ? null
+                      : () => vm.declineRide(context),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ZipoColors.textDark,
                     side: const BorderSide(
@@ -255,14 +268,23 @@ class RideRequestSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(28.r),
                     ),
                   ),
-                  child: Text(
-                    'Decline',
-                    style: TextStyle(
-                      color: ZipoColors.textDark,
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  child: vm.isDeclining
+                      ? SizedBox(
+                          width: 20.w,
+                          height: 20.w,
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: ZipoColors.primaryPurple,
+                          ),
+                        )
+                      : Text(
+                          'Decline',
+                          style: TextStyle(
+                            color: ZipoColors.textDark,
+                            fontSize: 15.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -271,7 +293,8 @@ class RideRequestSheet extends StatelessWidget {
               flex: 7,
               child: ZipoPrimaryButton(
                 label: 'Accept',
-                onPressed: vm.acceptRide,
+                isLoading: vm.isBusy,
+                onPressed: vm.isDeclining ? null : () => vm.acceptRide(context),
               ),
             ),
           ],
@@ -298,7 +321,7 @@ class NavigateToPickupSheet extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           children: [
             Text(
-              '4 min',
+              vm.durationText.isNotEmpty ? vm.durationText : 'On the way',
               style: TextStyle(
                 color: ZipoColors.textDark,
                 fontSize: 23.sp,
@@ -307,7 +330,9 @@ class NavigateToPickupSheet extends StatelessWidget {
             ),
             SizedBox(width: 8.w),
             Text(
-              '· 1.2 km to pickup',
+              vm.pickupMeta.isNotEmpty
+                  ? '· ${vm.pickupMeta}'
+                  : '· ${vm.tripDistance}',
               style: TextStyle(
                 color: ZipoColors.textMuted,
                 fontSize: 14.sp,
@@ -358,8 +383,7 @@ class NavigateToPickupSheet extends StatelessWidget {
                 icon: Icons.call_outlined,
                 backgroundColor: ZipoColors.primaryPurple,
                 iconColor: Colors.white,
-                onTap: () =>
-                    vm.showQuickActionMessage(context, 'Calling ${vm.riderName}...'),
+                onTap: () => vm.callRider(context),
               ),
               SizedBox(width: 8.w),
               _CircleIconAction(
@@ -380,35 +404,38 @@ class NavigateToPickupSheet extends StatelessWidget {
               size: 20.sp,
             ),
             SizedBox(width: 10.w),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'PICKUP',
-                  style: TextStyle(
-                    color: ZipoColors.textMuted,
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.4,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'PICKUP',
+                    style: TextStyle(
+                      color: ZipoColors.textMuted,
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.4,
+                    ),
                   ),
-                ),
-                SizedBox(height: 2.h),
-                Text(
-                  vm.pickupAddress,
-                  style: TextStyle(
-                    color: ZipoColors.textDark,
-                    fontSize: 14.5.sp,
-                    fontWeight: FontWeight.w700,
+                  SizedBox(height: 2.h),
+                  Text(
+                    vm.pickupAddress,
+                    style: TextStyle(
+                      color: ZipoColors.textDark,
+                      fontSize: 14.5.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
         SizedBox(height: 22.h),
         ZipoPrimaryButton(
           label: "I've arrived",
-          onPressed: vm.markArrived,
+          isLoading: vm.isBusy,
+          onPressed: () => vm.markArrived(context),
         ),
       ],
     );
@@ -521,8 +548,7 @@ class _ArrivedAtPickupSheetState extends State<ArrivedAtPickupSheet> {
                 icon: Icons.call_outlined,
                 backgroundColor: ZipoColors.primaryPurple,
                 iconColor: Colors.white,
-                onTap: () =>
-                    vm.showQuickActionMessage(context, 'Calling ${vm.riderName}...'),
+                onTap: () => vm.callRider(context),
               ),
               SizedBox(width: 8.w),
               _CircleIconAction(
@@ -612,7 +638,8 @@ class _ArrivedAtPickupSheetState extends State<ArrivedAtPickupSheet> {
         ),
         SizedBox(height: 8.h),
         Text(
-          vm.pinError ?? 'Ask Alex for the 4-digit PIN to start the trip',
+          vm.pinError ??
+              'Ask ${vm.riderName.isNotEmpty ? vm.riderName : 'the rider'} for the 4-digit PIN to start the trip',
           style: TextStyle(
             color:
                 vm.pinError != null ? ZipoColors.errorRed : ZipoColors.textMuted,
@@ -624,15 +651,15 @@ class _ArrivedAtPickupSheetState extends State<ArrivedAtPickupSheet> {
         SizedBox(height: 18.h),
         ZipoPrimaryButton(
           label: 'Start trip',
-          onPressed: vm.startTrip,
+          isLoading: vm.isBusy,
+          onPressed: () => vm.startTrip(context),
         ),
         SizedBox(height: 10.h),
         SizedBox(
           width: double.infinity,
           height: 50.h,
           child: OutlinedButton.icon(
-            onPressed: () =>
-                vm.showQuickActionMessage(context, 'Calling ${vm.riderName}...'),
+            onPressed: () => vm.callRider(context),
             style: OutlinedButton.styleFrom(
               foregroundColor: ZipoColors.textDark,
               side: const BorderSide(
@@ -694,7 +721,7 @@ class TripInProgressSheet extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           children: [
             Text(
-              '12 min',
+              vm.durationText.isNotEmpty ? vm.durationText : 'In progress',
               style: TextStyle(
                 color: ZipoColors.textDark,
                 fontSize: 23.sp,
@@ -703,7 +730,7 @@ class TripInProgressSheet extends StatelessWidget {
             ),
             SizedBox(width: 8.w),
             Text(
-              '· 5.8 km left',
+              '· ${vm.tripDistance}',
               style: TextStyle(
                 color: ZipoColors.textMuted,
                 fontSize: 14.sp,
@@ -730,7 +757,9 @@ class TripInProgressSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${vm.riderName} · Cash',
+                      vm.paymentMethod.isNotEmpty
+                          ? '${vm.riderName} · ${vm.paymentMethod}'
+                          : vm.riderName,
                       style: TextStyle(
                         color: ZipoColors.textDark,
                         fontSize: 15.sp,
@@ -754,8 +783,7 @@ class TripInProgressSheet extends StatelessWidget {
                 icon: Icons.call_outlined,
                 backgroundColor: ZipoColors.surfaceLight,
                 iconColor: ZipoColors.primaryPurple,
-                onTap: () =>
-                    vm.showQuickActionMessage(context, 'Calling ${vm.riderName}...'),
+                onTap: () => vm.callRider(context),
               ),
             ],
           ),
@@ -837,23 +865,34 @@ class TripInProgressSheet extends StatelessWidget {
           width: double.infinity,
           height: 54.h,
           child: ElevatedButton(
-            onPressed: () => vm.endTrip(context),
+            onPressed: vm.isBusy ? null : () => vm.endTrip(context),
             style: ElevatedButton.styleFrom(
               backgroundColor: ZipoColors.appleDark,
               foregroundColor: Colors.white,
+              disabledBackgroundColor:
+                  ZipoColors.appleDark.withValues(alpha: 0.7),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(28.r),
               ),
             ),
-            child: Text(
-              'End trip',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            child: vm.isBusy
+                ? SizedBox(
+                    width: 22.w,
+                    height: 22.w,
+                    child: const CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
+                  )
+                : Text(
+                    'End trip',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
           ),
         ),
       ],
